@@ -14,6 +14,9 @@ OutputDir=..\dist
 OutputBaseFilename=WeRepair-Setup-{#AppVersion}
 SetupIconFile=werepair.ico
 UninstallDisplayIcon={app}\WeRepair.exe
+UninstallDisplayName=We Repair
+CloseApplications=yes
+DisableProgramGroupPage=yes
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -27,7 +30,7 @@ Name: "{group}\We Repair"; Filename: "{app}\WeRepair.exe"
 Name: "{userdesktop}\We Repair"; Filename: "{app}\WeRepair.exe"; Tasks: desktopicon
 
 [Tasks]
-Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
+Name: "desktopicon"; Description: "Create a desktop shortcut"
 
 [Run]
 Filename: "{app}\WeRepair.exe"; Description: "Launch We Repair"; Flags: nowait postinstall skipifsilent

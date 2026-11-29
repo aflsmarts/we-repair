@@ -50,7 +50,6 @@ jobs:
       - name: Smoke-test the .exe with a real scan of this Windows machine
         run: python scripts/ci_exe_smoke.py dist/WeRepair.exe --out dist
       - name: Build installer (Inno Setup)
-        continue-on-error: true
         shell: pwsh
         run: |
           if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
@@ -64,10 +63,29 @@ jobs:
             dist/ci-scan-report.*
             dist/ci-sections.json
           if-no-files-found: error
-      - name: Attach to release
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Read app version
+        id: ver
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path backend/werepair/__init__.py -Pattern '__version__ = "(.+)"').Matches[0].Groups[1].Value
+          "version=$v" >> $env:GITHUB_OUTPUT
+      - name: Publish GitHub Release (installer + portable exe)
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.ver.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: We Repair ${{ steps.ver.outputs.version }}
+          make_latest: true
+          overwrite_files: true
+          body: |
+            ## Download
+            - **WeRepair-Setup-${{ steps.ver.outputs.version }}.exe** - installer (recommended). Installs for your user account, adds a Start menu entry and a desktop shortcut, and can be removed from Settings > Apps.
+            - **WeRepair.exe** - portable version, no installation; just double-click.
+
+            Windows SmartScreen may warn because the app is not code-signed yet: click **More info > Run anyway**.
+
+            Built from commit ${{ github.sha }}.
           files: |
-            dist/WeRepair.exe
             dist/WeRepair-Setup-*.exe
+            dist/WeRepair.exe
