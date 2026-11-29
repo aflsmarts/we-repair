@@ -1,0 +1,7 @@
+-r requirements.txt
+pytest>=8
+pytest-timeout>=2.3
+playwright>=1.44
+pyinstaller>=6.5
+ruff>=0.4
+speedtest-cli>=2.1

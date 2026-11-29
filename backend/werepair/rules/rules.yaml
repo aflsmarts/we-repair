@@ -1,0 +1,830 @@
+# We Repair - built-in rules.
+# Add your own rules in <data folder>/rules/*.yaml; a rule with the same id overrides the one here.
+# Facts are referenced as <section>.<field>; see backend/werepair/rules/engine.py for the syntax.
+version: 1
+rules:
+
+# ============================================================================ CPU
+- id: cpu.temp.critical
+  category: cpu
+  severity: critical
+  title: "CPU is overheating ({cpu.temperature_c} °C)"
+  when: {fact: cpu.temperature_c, op: ge, value: 95}
+  explanation: >
+    Your processor is running at {cpu.temperature_c} °C. Most CPUs start to throttle (slow down) or
+    shut the PC off at 95-105 °C to protect themselves. Running this hot causes freezes, sudden
+    restarts and shortens the life of the chip.
+  causes: ["Dust clogging the heatsink, fans or vents", "A failed or slow CPU fan",
+           "Dried-out thermal paste", "Blocked airflow (laptop on a bed or sofa)", "Very heavy sustained load"]
+  steps:
+    - "Save your work and close heavy programs (see the top CPU processes)."
+    - "Check that the CPU fan spins; listen for grinding or silence."
+    - "Shut down, unplug, and clean vents and heatsink with compressed air."
+    - "Laptops: use the PC on a hard, flat surface or a cooling pad."
+    - "If temperatures stay high after cleaning, have the thermal paste replaced."
+  search: "CPU overheating {cpu.model} high temperature fix"
+  penalty: 45
+
+- id: cpu.temp.high
+  category: cpu
+  severity: warning
+  title: "CPU is running hot ({cpu.temperature_c} °C)"
+  when: {all: [{fact: cpu.temperature_c, op: ge, value: 85}, {fact: cpu.temperature_c, op: lt, value: 95}]}
+  explanation: >
+    The CPU is at {cpu.temperature_c} °C. That is within limits but close to the point where it slows
+    itself down. Keeping it cooler improves speed and lifespan.
+  causes: ["Dust build-up", "High room temperature", "Heavy background load", "Aggressive power plan"]
+  steps: ["Clean the vents and fans.", "Close background programs you do not need.",
+          "Make sure nothing blocks the air intake and exhaust."]
+  search: "CPU temperature 85 degrees normal {cpu.model}"
+
+- id: cpu.throttling
+  category: cpu
+  severity: warning
+  title: "CPU is throttling under load"
+  when: {fact: cpu.throttled, op: true}
+  explanation: >
+    The processor was busy ({cpu.load_percent}% load) but running well below its rated speed. This
+    usually means it is slowing itself down because of heat or power limits, which makes the PC feel sluggish.
+  causes: ["Overheating", "Power saver plan or battery saver", "Weak or wrong power adapter (laptops)",
+           "Firmware power limits"]
+  steps: ["Plug laptops into the original charger.", "Switch to the Balanced or High performance power plan.",
+          "Check CPU temperature and clean the cooling system.", "Update BIOS/UEFI from the PC maker's site."]
+  search: "CPU throttling Windows fix"
+
+- id: cpu.load.sustained
+  category: cpu
+  severity: warning
+  title: "CPU is almost fully busy ({cpu.load_percent}%)"
+  when: {fact: cpu.load_percent, op: ge, value: 90}
+  explanation: >
+    The CPU was over 90% busy during the scan. If nothing heavy is running on purpose, a background
+    program is using the processor and slowing everything down.
+  causes: ["A runaway or stuck process", "Windows Update or antivirus scanning", "Malware such as crypto-miners"]
+  steps: ["Open Task Manager (Ctrl+Shift+Esc) and sort by CPU.", "Close or restart the program at the top.",
+          "If you do not recognise it, run a full antivirus scan."]
+  search: "high CPU usage Windows background process"
+
+- id: cpu.process.hog
+  category: cpu
+  severity: info
+  for_each: processes.top_cpu
+  as: proc
+  key: "{proc.name}"
+  title: "{proc.name} is using {proc.cpu_percent}% of the CPU"
+  when: {all: [{fact: proc.cpu_percent, op: ge, value: 40}, {fact: proc.name, op: not_in, value: ["python.exe", "python3", "WeRepair.exe"]}]}
+  explanation: "The process {proc.name} (PID {proc.pid}) used a large share of the processor during the scan."
+  causes: ["The program is doing heavy work", "The program is stuck in a loop", "A browser tab or extension misbehaving"]
+  steps: ["If you are not using {proc.name}, close it.", "If it keeps happening, update or reinstall the program."]
+  search: "{proc.name} high CPU usage"
+
+# ============================================================================ MEMORY
+- id: memory.usage.critical
+  category: memory
+  severity: critical
+  title: "Memory is almost full ({memory.used_percent}% used)"
+  when: {fact: memory.used_percent, op: ge, value: 95}
+  explanation: >
+    Only {memory.available_gb} GB of {memory.total_gb} GB RAM is free. Windows is moving data to the
+    much slower disk, so programs freeze and crash.
+  causes: ["Too many programs or browser tabs open", "A program with a memory leak", "Too little RAM installed"]
+  steps: ["Close programs and browser tabs you are not using.", "Check the top memory users below.",
+          "Restart the PC if memory stays full.", "Consider adding RAM if this happens daily."]
+  search: "Windows high memory usage fix"
+
+- id: memory.usage.high
+  category: memory
+  severity: warning
+  title: "Memory usage is high ({memory.used_percent}%)"
+  when: {all: [{fact: memory.used_percent, op: ge, value: 85}, {fact: memory.used_percent, op: lt, value: 95}]}
+  explanation: "{memory.available_gb} GB of RAM is free. Opening more programs will slow the PC down."
+  causes: ["Many open programs", "Heavy web browser use", "Background apps at startup"]
+  steps: ["Close programs you do not need.", "Disable unneeded startup programs."]
+  search: "reduce RAM usage Windows"
+
+- id: memory.total.low
+  category: memory
+  severity: info
+  title: "Only {memory.total_gb} GB of RAM installed"
+  when: {fact: memory.total_gb, op: lt, value: 7.5}
+  explanation: >
+    Windows 11 with a modern web browser comfortably needs 8 GB or more. With {memory.total_gb} GB the PC
+    will use the disk as memory often, which is slow.
+  causes: ["The PC shipped with little RAM"]
+  steps: ["Check your PC maker's manual for free RAM slots and supported modules.",
+          "Adding a matching module is usually an inexpensive upgrade."]
+  search: "how much RAM do I need Windows 11"
+
+- id: memory.speed.below_rated
+  category: memory
+  severity: info
+  title: "RAM runs slower than its rated speed ({memory.speed_mhz} of {memory.rated_speed_mhz} MHz)"
+  when: {fact: memory.speed_mhz, op: lt, value: {fact: memory.rated_speed_mhz, mul: 0.9}}
+  explanation: >
+    The memory modules support {memory.rated_speed_mhz} MHz but run at {memory.speed_mhz} MHz. Desktop
+    boards often need the XMP/EXPO profile switched on in the BIOS to reach the rated speed.
+  causes: ["XMP/EXPO profile disabled", "Mixed modules of different speeds", "Board or CPU limit"]
+  steps: ["Enter the BIOS/UEFI setup at boot.", "Enable the XMP/EXPO/DOCP memory profile and save.",
+          "If the PC becomes unstable, switch the profile off again."]
+  search: "enable XMP RAM speed BIOS"
+
+- id: memory.hardware_errors
+  category: memory
+  severity: critical
+  title: "Memory hardware errors were logged ({events.whea_memory_30d} in 30 days)"
+  when: {fact: events.whea_memory_30d, op: gt, value: 0}
+  explanation: >
+    Windows recorded corrected memory errors (WHEA event 47). A RAM module or the memory controller
+    may be failing, which causes crashes and data corruption.
+  causes: ["A failing RAM module", "Unstable memory overclock/XMP", "Loose module"]
+  steps: ["Run Windows Memory Diagnostic (mdsched.exe) and restart.", "Disable XMP if enabled.",
+          "Re-seat the RAM modules; test one module at a time.", "Replace any module that shows errors."]
+  learn_more:
+    - {title: "Windows Hardware Error Architecture (WHEA)", url: "https://learn.microsoft.com/en-us/windows-hardware/drivers/whea/"}
+  search: "WHEA-Logger event 47 corrected memory error"
+
+- id: memory.pagefile.disabled
+  category: memory
+  severity: warning
+  title: "Virtual memory (page file) is turned off"
+  when: {fact: memory.pagefile_enabled, op: false}
+  explanation: >
+    Without a page file Windows cannot create crash dumps and programs may close with "out of memory"
+    errors even when RAM looks free.
+  causes: ["It was disabled manually or by a 'tweak' tool"]
+  steps: ["Open System > About > Advanced system settings > Performance > Advanced > Virtual memory.",
+          "Tick 'Automatically manage paging file size for all drives' and restart."]
+  fix: {id: set_pagefile_auto}
+  learn_more:
+    - {title: "How to determine the appropriate page file size", url: "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/how-to-determine-the-appropriate-page-file-size-for-64-bit-versions-of-windows"}
+  search: "enable page file Windows 11"
+
+- id: memory.commit.high
+  category: memory
+  severity: warning
+  title: "Committed memory is near the limit ({memory.commit_percent}%)"
+  when: {fact: memory.commit_percent, op: ge, value: 90}
+  explanation: >
+    RAM plus page file are almost fully committed. When this hits 100% Windows shows "Your computer is
+    low on memory" and closes programs.
+  causes: ["Small fixed page file", "Memory leak in a program", "Too little RAM"]
+  steps: ["Let Windows manage the page file size automatically.", "Close the largest memory users."]
+  fix: {id: set_pagefile_auto}
+  search: "Windows low on virtual memory commit charge"
+
+# ============================================================================ STORAGE
+- id: storage.smart.failing
+  category: storage
+  severity: critical
+  for_each: storage.physical
+  as: disk
+  key: "{disk.serial}"
+  title: "Disk {disk.model} reports it is failing"
+  when: {fact: disk.smart_ok, op: false}
+  explanation: >
+    The drive's own self-monitoring (SMART) says it is unhealthy ({disk.health}). Drives in this state
+    can stop working at any moment.
+  causes: ["Worn-out or damaged drive", "Physical shock (laptops)", "Age"]
+  steps: ["BACK UP YOUR FILES NOW to an external drive or cloud storage.",
+          "Do not run defragmenters or heavy tools on this disk.", "Replace the drive as soon as possible."]
+  learn_more:
+    - {title: "smartmontools documentation", url: "https://www.smartmontools.org/wiki/TocDoc"}
+  search: "SMART status bad {disk.model} backup replace"
+  penalty: 50
+
+- id: storage.smart.reallocated
+  category: storage
+  severity: warning
+  for_each: storage.physical
+  as: disk
+  key: "{disk.serial}"
+  title: "Disk {disk.model} has {disk.reallocated_sectors} reallocated sectors"
+  when: {fact: disk.reallocated_sectors, op: gt, value: 0}
+  explanation: >
+    The drive has replaced damaged areas with spare ones. A few can be harmless, but a growing number
+    means the surface is deteriorating.
+  causes: ["Ageing hard drive", "Physical damage"]
+  steps: ["Back up important files.", "Re-scan in a week and compare; replace the drive if the count rises."]
+  search: "reallocated sector count meaning"
+
+- id: storage.smart.pending
+  category: storage
+  severity: warning
+  for_each: storage.physical
+  as: disk
+  key: "{disk.serial}"
+  title: "Disk {disk.model} has {disk.pending_sectors} unstable sectors"
+  when: {fact: disk.pending_sectors, op: gt, value: 0}
+  explanation: "Some sectors could not be read reliably and are waiting to be remapped. Data stored there may be lost."
+  causes: ["Developing bad sectors", "Power loss during writes"]
+  steps: ["Back up your files.", "Schedule a disk check (chkdsk) on the affected drive.", "Plan a replacement."]
+  fix: {id: schedule_chkdsk}
+  search: "current pending sector count fix"
+
+- id: storage.ssd.wear
+  category: storage
+  severity: warning
+  for_each: storage.physical
+  as: disk
+  key: "{disk.serial}"
+  title: "SSD {disk.model} is {disk.wear_percent}% worn"
+  when: {fact: disk.wear_percent, op: ge, value: 80}
+  explanation: "The SSD has used most of its rated write endurance. It may become read-only or fail."
+  causes: ["Heavy write workloads over years"]
+  steps: ["Back up the drive.", "Plan to replace the SSD soon."]
+  search: "SSD percentage used wear level replace"
+
+- id: storage.disk.hot
+  category: storage
+  severity: warning
+  for_each: storage.physical
+  as: disk
+  key: "{disk.serial}"
+  title: "Disk {disk.model} is hot ({disk.temperature_c} °C)"
+  when: {fact: disk.temperature_c, op: ge, value: 60}
+  explanation: "Drives above 60 °C wear faster; NVMe SSDs throttle around 70 °C."
+  causes: ["Poor case airflow", "NVMe drive without a heatsink", "Sustained heavy transfers"]
+  steps: ["Improve airflow around the drive.", "Fit a heatsink to NVMe drives on desktops."]
+  search: "SSD temperature too high"
+
+- id: storage.media_errors
+  category: storage
+  severity: warning
+  for_each: storage.physical
+  as: disk
+  key: "{disk.serial}"
+  title: "Disk {disk.model} reported {disk.media_errors} uncorrected errors"
+  when: {fact: disk.media_errors, op: gt, value: 0}
+  explanation: "The drive returned data errors it could not correct. Files may be damaged."
+  causes: ["Failing drive", "Bad cable (SATA)"]
+  steps: ["Back up your files.", "Re-seat or replace the SATA cable.", "Run a disk check."]
+  fix: {id: schedule_chkdsk}
+  search: "disk uncorrectable errors Windows"
+
+- id: storage.free.critical
+  category: storage
+  severity: critical
+  for_each: storage.volumes
+  as: vol
+  key: "{vol.mount}"
+  title: "Drive {vol.mount} is almost full ({vol.free_gb} GB free)"
+  when: {all: [{fact: vol.free_percent, op: lt, value: 5}, {fact: vol.total_gb, op: gt, value: 8}]}
+  explanation: >
+    Only {vol.free_percent}% of {vol.mount} is free. Windows needs free space for updates, the page file
+    and temporary files; when it runs out, apps crash and updates fail.
+  causes: ["Large downloads, videos or games", "Old Windows Update files", "Temporary files", "Recycle Bin"]
+  steps: ["Empty the Recycle Bin.", "Clear temporary files (one-click fix).",
+          "Open Settings > System > Storage and use Cleanup recommendations.",
+          "Move videos and photos to another drive or cloud storage."]
+  fix: {id: clear_temp_files}
+  learn_more:
+    - {title: "Free up drive space in Windows", url: "https://support.microsoft.com/en-us/windows/free-up-drive-space-in-windows-85529ccb-c365-490d-b548-831022bc9b32"}
+  search: "Windows drive full free up space"
+  penalty: 40
+
+- id: storage.free.low
+  category: storage
+  severity: warning
+  for_each: storage.volumes
+  as: vol
+  key: "{vol.mount}"
+  title: "Drive {vol.mount} is low on space ({vol.free_percent}% free)"
+  when: {all: [{fact: vol.free_percent, op: lt, value: 15}, {fact: vol.free_percent, op: ge, value: 5}, {fact: vol.total_gb, op: gt, value: 8}]}
+  explanation: "{vol.free_gb} GB of {vol.total_gb} GB is free. Keeping at least 15% free keeps Windows fast and updates working."
+  causes: ["Downloads and media", "Temporary files", "Old installers"]
+  steps: ["Clear temporary files.", "Uninstall apps you no longer use.", "Turn on Storage Sense in Settings > System > Storage."]
+  fix: {id: clear_temp_files}
+  learn_more:
+    - {title: "Free up drive space in Windows", url: "https://support.microsoft.com/en-us/windows/free-up-drive-space-in-windows-85529ccb-c365-490d-b548-831022bc9b32"}
+  search: "Windows low disk space"
+
+- id: storage.temp.large
+  category: storage
+  severity: info
+  title: "Temporary files use {storage.temp_gb} GB"
+  when: {fact: storage.temp_gb, op: ge, value: 2}
+  explanation: "Programs leave temporary files behind. They are safe to delete and the space can be reclaimed."
+  causes: ["Installers and updaters", "Crashed programs not cleaning up"]
+  steps: ["Use the one-click 'Clear temporary files' fix.", "Files in use are skipped automatically."]
+  fix: {id: clear_temp_files}
+  search: "delete temp files Windows safe"
+
+- id: storage.events.disk_errors
+  category: storage
+  severity: warning
+  title: "Disk errors in the event log ({events.disk_errors_30d} in 30 days)"
+  when: {fact: events.disk_errors_30d, op: gt, value: 0}
+  explanation: >
+    Windows logged disk or file-system errors (bad blocks, NTFS corruption, controller resets). These are
+    early warning signs of a failing drive or cable.
+  causes: ["Failing drive", "Loose or faulty cable", "Sudden power loss", "File-system corruption"]
+  steps: ["Back up important files.", "Schedule a disk check on the system drive.",
+          "For desktop PCs, re-seat the drive's data and power cables."]
+  fix: {id: schedule_chkdsk}
+  learn_more:
+    - {title: "chkdsk command reference", url: "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/chkdsk"}
+  search: "Event ID 7 disk bad block Windows"
+
+- id: storage.bench.slow
+  category: storage
+  severity: info
+  title: "Disk is slow ({perf.disk_write_mbps} MB/s write)"
+  when: {fact: perf.disk_write_mbps, op: lt, value: 60}
+  explanation: >
+    The quick write test reached only {perf.disk_write_mbps} MB/s. A modern SSD manages several hundred.
+    The system may still be on a mechanical hard drive, or the drive is busy or failing.
+  causes: ["Hard disk drive (HDD) instead of SSD", "Drive almost full", "Antivirus scanning", "Failing drive"]
+  steps: ["Check whether the system drive is an HDD (see Storage).", "Free up space.",
+          "Upgrading to an SSD is the single biggest speed-up for older PCs."]
+  search: "upgrade HDD to SSD Windows speed"
+
+# ============================================================================ GPU
+- id: gpu.temp.high
+  category: gpu
+  severity: warning
+  for_each: gpu.gpus
+  as: g
+  key: "{g.name}"
+  title: "Graphics card is hot ({g.temperature_c} °C)"
+  when: {fact: g.temperature_c, op: ge, value: 85}
+  explanation: "{g.name} is at {g.temperature_c} °C. High GPU temperatures cause artefacts, game crashes and fan noise."
+  causes: ["Dust on the GPU cooler", "Poor case airflow", "Failing GPU fan"]
+  steps: ["Clean the graphics card's fans and heatsink.", "Improve case airflow.", "Check the GPU fans spin under load."]
+  search: "GPU temperature too high {g.name}"
+
+- id: gpu.driver.basic
+  category: gpu
+  severity: warning
+  for_each: gpu.gpus
+  as: g
+  key: "{g.name}"
+  title: "No proper graphics driver installed"
+  when: {fact: g.is_basic_driver, op: true}
+  explanation: >
+    Windows is using the generic "{g.name}". Without the real driver you get low resolution, no video
+    acceleration and poor performance.
+  causes: ["Driver never installed after a Windows reinstall", "Driver failed to install"]
+  steps: ["Run Windows Update (it often installs the graphics driver).",
+          "Or download the driver from your PC maker or GPU vendor."]
+  fix: {id: open_settings, params: {target: windows_update}}
+  search: "Microsoft Basic Display Adapter install graphics driver"
+
+- id: gpu.driver.old
+  category: gpu
+  severity: info
+  for_each: gpu.gpus
+  as: g
+  key: "{g.name}"
+  title: "Graphics driver is {g.driver_age_days} days old"
+  when: {all: [{fact: g.driver_age_days, op: gt, value: 365}, {fact: g.is_basic_driver, op: false}]}
+  explanation: "The {g.name} driver ({g.driver_version}, {g.driver_date}) is over a year old. Newer drivers fix crashes and improve performance."
+  causes: ["Automatic driver updates are off"]
+  steps: ["Open the vendor's driver page and install the latest driver for your GPU."]
+  fix: {id: open_url, params: {url: "{g.driver_page}"}}
+  search: "{g.name} latest driver"
+
+- id: gpu.tdr.resets
+  category: gpu
+  severity: warning
+  title: "Display driver stopped responding {events.display_driver_resets_30d} times"
+  when: {fact: events.display_driver_resets_30d, op: gt, value: 0}
+  explanation: >
+    Windows had to reset the graphics driver (event 4101, "Display driver stopped responding and has
+    recovered"). You may have seen the screen go black for a moment.
+  causes: ["Outdated or buggy graphics driver", "GPU overheating", "Unstable GPU overclock", "Failing GPU"]
+  steps: ["Update the graphics driver.", "Remove any GPU overclock.", "Check GPU temperatures under load."]
+  learn_more:
+    - {title: "Timeout detection and recovery (TDR)", url: "https://learn.microsoft.com/en-us/windows-hardware/drivers/display/timeout-detection-and-recovery"}
+  search: "display driver stopped responding and has recovered event 4101"
+
+# ============================================================================ NETWORK
+- id: network.offline
+  category: network
+  severity: warning
+  title: "No internet connection"
+  when: {fact: network.internet_ok, op: false}
+  explanation: "We could not reach any public internet server. Online help and updates will not work until this is fixed."
+  causes: ["Wi-Fi or cable disconnected", "Router or modem problem", "DNS or network settings corrupted", "Firewall/VPN blocking"]
+  steps: ["Check the cable or Wi-Fi connection.", "Restart the router and modem.",
+          "Try the 'Flush DNS' fix, then 'Reset network stack' if it still fails."]
+  fix: {id: flush_dns}
+  learn_more:
+    - {title: "Fix Wi-Fi connection issues in Windows", url: "https://support.microsoft.com/en-us/windows/fix-wi-fi-connection-issues-in-windows-9424a1f7-6a3b-65a6-4d78-7f07eee84d2c"}
+  search: "Windows no internet connection fix"
+
+- id: network.dns.fail
+  category: network
+  severity: warning
+  title: "DNS lookups are failing"
+  when: {all: [{fact: network.dns_ok, op: false}, {fact: network.internet_ok, op: true}]}
+  explanation: "The internet is reachable but website names cannot be resolved, so browsers show 'server not found'."
+  causes: ["Broken DNS cache", "ISP DNS outage", "Wrong DNS server configured"]
+  steps: ["Flush the DNS cache.", "Restart the router.", "Consider using a public DNS server such as 1.1.1.1 or 8.8.8.8."]
+  fix: {id: flush_dns}
+  search: "DNS server not responding Windows"
+
+- id: network.dns.slow
+  category: network
+  severity: info
+  title: "DNS is slow ({network.dns_ms} ms per lookup)"
+  when: {fact: network.dns_ms, op: gt, value: 250}
+  explanation: "Every new website waits for a name lookup. Slow DNS makes browsing feel sluggish."
+  causes: ["Slow ISP DNS servers", "Overloaded router"]
+  steps: ["Flush the DNS cache.", "Try a faster public DNS server in your adapter or router settings."]
+  fix: {id: flush_dns}
+  search: "change DNS server Windows 11"
+
+- id: network.latency.high
+  category: network
+  severity: warning
+  title: "Network latency is high ({network.latency_ms} ms)"
+  when: {fact: network.latency_ms, op: gt, value: 150}
+  explanation: "Connections take {network.latency_ms} ms to start. Video calls and games will lag."
+  causes: ["Weak Wi-Fi", "Someone else downloading heavily", "ISP congestion", "VPN"]
+  steps: ["Move closer to the router or use a cable.", "Pause large downloads.", "Restart the router."]
+  search: "high ping fix Windows"
+
+- id: network.loss
+  category: network
+  severity: warning
+  title: "Connections are dropping ({network.packet_loss_percent}% failed)"
+  when: {all: [{fact: network.packet_loss_percent, op: ge, value: 10}, {fact: network.internet_ok, op: true}]}
+  explanation: "Some connection attempts failed. This causes stuttering calls, slow pages and disconnects."
+  causes: ["Wi-Fi interference", "Faulty cable or router", "ISP problems"]
+  steps: ["Try a wired connection to rule out Wi-Fi.", "Restart the router.", "Reset the network stack if it persists."]
+  fix: {id: reset_network_stack}
+  search: "packet loss Windows fix"
+
+- id: network.wifi.weak
+  category: network
+  severity: info
+  for_each: network.adapters
+  as: nic
+  key: "{nic.name}"
+  title: "Weak Wi-Fi signal ({nic.signal_percent}%)"
+  when: {all: [{fact: nic.type, op: eq, value: wireless}, {fact: nic.signal_percent, op: lt, value: 45}]}
+  explanation: "The Wi-Fi signal on {nic.name} is weak, which lowers speed and causes drop-outs."
+  causes: ["Distance or walls between PC and router", "Interference from other networks"]
+  steps: ["Move closer to the router.", "Use the 5 GHz band if available.", "Consider a mesh system or a cable."]
+  search: "improve weak WiFi signal"
+
+- id: network.link.slow
+  category: network
+  severity: info
+  for_each: network.adapters
+  as: nic
+  key: "{nic.name}"
+  title: "Wired network connected at only {nic.speed_mbps} Mbps"
+  when: {all: [{fact: nic.type, op: eq, value: wired}, {fact: nic.is_up, op: true}, {fact: nic.speed_mbps, op: le, value: 100}, {fact: nic.speed_mbps, op: gt, value: 0}]}
+  explanation: "{nic.name} negotiated {nic.speed_mbps} Mbps instead of 1000 Mbps, which caps your speed."
+  causes: ["Damaged or old (Cat5) cable", "Router port limited to 100 Mbps", "Bad connector"]
+  steps: ["Replace the network cable with a Cat5e or Cat6 cable.", "Try another router port."]
+  search: "Ethernet stuck at 100 Mbps"
+
+# ============================================================================ SOFTWARE
+- id: os.unsupported
+  category: security
+  severity: critical
+  title: "{os.name} no longer receives security updates"
+  when: {fact: os.supported, op: false}
+  explanation: >
+    Support for this Windows release ended on {os.end_of_support}. It no longer gets security fixes, so
+    new vulnerabilities stay open.
+  causes: ["The PC has not been upgraded to a supported version"]
+  steps: ["Open Settings > Windows Update and install the latest feature update.",
+          "Windows 10 PCs: upgrade to Windows 11 if supported, or enrol in Extended Security Updates."]
+  fix: {id: open_settings, params: {target: windows_update}}
+  learn_more:
+    - {title: "Windows 11 release information", url: "https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information"}
+    - {title: "Windows 10 Home and Pro lifecycle", url: "https://learn.microsoft.com/en-us/lifecycle/products/windows-10-home-and-pro"}
+  search: "{os.name} {os.display_version} end of support upgrade"
+  penalty: 40
+
+- id: updates.pending.security
+  category: software
+  severity: warning
+  title: "Important Windows updates are waiting ({updates.pending_security_count})"
+  when: {fact: updates.pending_security_count, op: gt, value: 0}
+  explanation: "Windows Update has important or critical updates that are not installed yet."
+  causes: ["Updates paused", "Waiting for a restart", "An update keeps failing"]
+  steps: ["Open Settings > Windows Update and click 'Install all'.", "Restart when asked."]
+  fix: {id: open_settings, params: {target: windows_update}}
+  search: "Windows Update install pending updates"
+
+- id: updates.pending.any
+  category: software
+  severity: info
+  title: "Windows updates are available ({updates.pending_count})"
+  when: {all: [{fact: updates.pending_count, op: gt, value: 0}, {fact: updates.pending_security_count, op: eq, value: 0}]}
+  explanation: "Optional or regular updates are ready to install."
+  causes: ["Updates are downloaded but not installed"]
+  steps: ["Open Windows Update and install them at a convenient time."]
+  fix: {id: open_settings, params: {target: windows_update}}
+  search: "Windows Update optional updates"
+
+- id: updates.stale
+  category: software
+  severity: warning
+  title: "No Windows updates installed for {os.last_update_days} days"
+  when: {fact: os.last_update_days, op: gt, value: 60}
+  explanation: "Windows normally installs updates monthly. A long gap means updates are paused or failing."
+  causes: ["Updates paused", "Update errors", "Metered connection setting", "Low disk space"]
+  steps: ["Open Windows Update and check for errors.", "Make sure 15+ GB is free on C:.",
+          "Run the Windows Update troubleshooter (Settings > System > Troubleshoot)."]
+  fix: {id: open_settings, params: {target: windows_update}}
+  search: "Windows Update not installing fix"
+
+- id: os.reboot.pending
+  category: software
+  severity: info
+  title: "A restart is pending"
+  when: {fact: os.pending_reboot, op: true}
+  explanation: "Updates or installers are waiting for a restart to finish. Some fixes will not take effect until then."
+  causes: ["Installed updates", "Driver or app installation"]
+  steps: ["Save your work and restart the PC."]
+  search: "Windows pending restart"
+
+- id: os.uptime.long
+  category: software
+  severity: info
+  title: "PC has not restarted in {os.uptime_days} days"
+  when: {fact: os.uptime_days, op: gt, value: 14}
+  explanation: "'Shut down' with Fast Startup does not fully restart Windows. A real restart clears leaks and finishes updates."
+  causes: ["Sleep/hibernate or Fast Startup used instead of restart"]
+  steps: ["Use Start > Power > Restart once a week."]
+  search: "Windows fast startup restart vs shutdown"
+
+- id: boot.slow
+  category: software
+  severity: warning
+  title: "Startup is slow ({perf.boot_seconds} s)"
+  when: {fact: perf.boot_seconds, op: gt, value: 90}
+  explanation: "Windows took {perf.boot_seconds} seconds to boot. Heavy startup programs and slow disks are the usual cause."
+  causes: ["Too many startup programs", "Hard drive instead of SSD", "Pending updates"]
+  steps: ["Disable startup programs you do not need.", "Install pending updates and restart."]
+  fix: {id: open_settings, params: {target: startup_apps}}
+  learn_more:
+    - {title: "Configure startup applications in Windows", url: "https://support.microsoft.com/en-us/windows/configure-startup-applications-in-windows-115a420a-0bff-4a6f-90e0-1934c844e473"}
+  search: "Windows slow boot time fix"
+
+- id: startup.many
+  category: software
+  severity: warning
+  title: "{startup.enabled_count} programs start with Windows"
+  when: {fact: startup.enabled_count, op: gt, value: 12}
+  explanation: "Each startup program delays boot and uses memory in the background."
+  causes: ["Apps add themselves to startup on install"]
+  steps: ["Review the list in Settings > Apps > Startup.", "Turn off anything you do not need right after sign-in."]
+  fix: {id: open_settings, params: {target: startup_apps}}
+  search: "disable startup programs Windows 11"
+
+- id: startup.heavy
+  category: software
+  severity: info
+  for_each: startup.items
+  as: s
+  key: "{s.scope}:{s.name}"
+  title: "{s.name} starts with Windows"
+  when:
+    all:
+      - {fact: s.enabled, op: true}
+      - {fact: s.name, op: matches, value: "(steam|epic ?games|discord|spotify|skype|adobe ?(creative ?cloud|acrobat|updater|gc)|ccleaner|origin|ea ?app|battle\\.net|uplay|ubisoft|itunes ?helper|zoom|teams ?machine|dropbox|google ?drive|razer|icue|wallpaper ?engine|opera.*assistant)"}
+  explanation: >
+    {s.name} is a well-known app that adds itself to startup. It slows sign-in and runs in the
+    background. You can still open it normally when you need it.
+  causes: ["Installed with 'start with Windows' enabled by default"]
+  steps: ["Disable it from startup (one click, reversible).", "Or turn off 'Start with Windows' in the app's own settings."]
+  fix: {id: disable_startup_item, params: {name: "{s.name}", scope: "{s.scope}"}}
+  search: "disable {s.name} startup"
+
+- id: events.bsod
+  category: software
+  severity: critical
+  title: "Windows crashed with a blue screen {events.bsod_30d} times this month"
+  when: {fact: events.bsod_30d, op: gt, value: 0}
+  explanation: >
+    The event log shows bug-check (blue screen) crashes. These are caused by faulty drivers, failing
+    hardware (RAM, disk) or corrupted system files.
+  causes: ["Faulty or outdated driver", "Bad RAM", "Failing disk", "Corrupted system files", "Overheating"]
+  steps: ["Install all Windows and driver updates.", "Run System File Checker (one-click fix).",
+          "Run Windows Memory Diagnostic.", "Check the disk's SMART health."]
+  fix: {id: run_sfc}
+  learn_more:
+    - {title: "Advanced troubleshooting for stop or blue screen errors", url: "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/stop-error-or-blue-screen-error-troubleshooting"}
+  search: "Windows blue screen BugCheck 1001 troubleshoot"
+  penalty: 40
+
+- id: events.unexpected_shutdown
+  category: software
+  severity: warning
+  title: "PC turned off unexpectedly {events.unexpected_shutdowns_30d} times"
+  when: {fact: events.unexpected_shutdowns_30d, op: gt, value: 1}
+  explanation: >
+    Kernel-Power event 41 means Windows restarted without shutting down cleanly: a crash, a freeze that
+    needed the power button, or a power cut.
+  causes: ["Power button held during a freeze", "Overheating", "Failing power supply", "Driver crash"]
+  steps: ["Check CPU and GPU temperatures.", "Update drivers and Windows.", "Test with another power outlet or PSU."]
+  learn_more:
+    - {title: "Event ID 41 'The system has rebooted without cleanly shutting down first'", url: "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/event-id-41-restart"}
+  search: "Kernel-Power event 41 fix"
+
+- id: events.app_crashes
+  category: software
+  severity: warning
+  title: "{events.app_crashes_7d} app crashes in the last 7 days"
+  when: {fact: events.app_crashes_7d, op: ge, value: 10}
+  explanation: "Programs crashed often this week. If it is always the same app, reinstalling it usually helps; if many apps crash, system files may be damaged."
+  causes: ["A buggy app version", "Corrupted system files", "Conflicting add-ins"]
+  steps: ["Check the recent errors list to see which app crashes.", "Update or reinstall that app.",
+          "Run System File Checker and DISM if many apps are affected."]
+  fix: {id: run_sfc}
+  search: "Application Error event 1000 fix"
+
+- id: services.failed
+  category: software
+  severity: warning
+  for_each: services.failed
+  as: svc
+  key: "{svc.name}"
+  title: "Service '{svc.display_name}' failed to start"
+  when: {fact: svc.name, op: exists}
+  explanation: "This service is set to start automatically but is stopped with error code {svc.exit_code}."
+  causes: ["Missing or damaged files for the service", "A dependency failed", "Uninstalled software left the service behind"]
+  steps: ["Try starting the service (one-click).", "If it fails again, reinstall the app that owns it."]
+  fix: {id: restart_service, params: {name: "{svc.name}"}}
+  search: "{svc.display_name} service failed to start"
+
+- id: drivers.problem_devices
+  category: software
+  severity: warning
+  for_each: drivers.problem_devices
+  as: dev
+  key: "{dev.name}"
+  title: "Device problem: {dev.name}"
+  when: {fact: dev.error_code, op: gt, value: 0}
+  explanation: "Device Manager reports '{dev.error}' (code {dev.error_code}). The device may not work."
+  causes: ["Missing or corrupted driver", "Device conflict", "Hardware fault"]
+  steps: ["Open Device Manager, right-click the device and choose 'Update driver'.",
+          "If that fails, uninstall the device and restart so Windows reinstalls it.",
+          "Download the driver from the device or PC maker's website."]
+  fix: {id: open_settings, params: {target: device_manager}}
+  learn_more:
+    - {title: "Device Manager error codes", url: "https://learn.microsoft.com/en-us/windows-hardware/drivers/install/device-manager-error-messages"}
+  search: "Device Manager code {dev.error_code} {dev.name}"
+
+- id: drivers.old
+  category: software
+  severity: info
+  title: "{drivers.old_driver_count} device drivers are over 3 years old"
+  when: {fact: drivers.old_driver_count, op: ge, value: 3}
+  explanation: "Old third-party drivers (network, audio, storage, chipset) can cause instability and miss security fixes."
+  causes: ["Drivers are not updated automatically"]
+  steps: ["Check Windows Update > Advanced options > Optional updates > Driver updates.",
+          "Use your PC maker's support app or website for chipset, network and audio drivers."]
+  fix: {id: open_settings, params: {target: windows_update}}
+  search: "update drivers Windows 11 safely"
+
+- id: usb.problem
+  category: software
+  severity: info
+  title: "{devices.usb_problem_count} USB devices report problems"
+  when: {fact: devices.usb_problem_count, op: gt, value: 0}
+  explanation: "Some USB devices are not working correctly (driver or power issues)."
+  causes: ["Missing driver", "Insufficient USB power", "Faulty cable or hub"]
+  steps: ["Plug the device directly into the PC (no hub).", "Try another port and cable.", "Update the device driver."]
+  fix: {id: open_settings, params: {target: device_manager}}
+  search: "USB device not recognized Windows"
+
+# ============================================================================ SECURITY
+- id: security.av.none
+  category: security
+  severity: critical
+  title: "No active antivirus protection"
+  when: {fact: security.antivirus_active, op: false}
+  explanation: "No antivirus product reports real-time protection as on. The PC is exposed to malware."
+  causes: ["Third-party antivirus expired and disabled Microsoft Defender", "Protection turned off manually", "Malware disabled it"]
+  steps: ["Open Windows Security > Virus & threat protection.", "Turn on Real-time protection.",
+          "If a third-party antivirus expired, renew or uninstall it so Defender takes over."]
+  fix: {id: open_settings, params: {target: security}}
+  search: "turn on Windows Defender real-time protection"
+  penalty: 45
+
+- id: security.av.outdated
+  category: security
+  severity: warning
+  title: "Antivirus definitions are out of date"
+  when:
+    any:
+      - {fact: security.antivirus_up_to_date, op: false}
+      - {fact: security.defender_signature_age_days, op: gt, value: 7}
+  explanation: "The antivirus cannot recognise recent threats until it downloads new definitions."
+  causes: ["No internet connection", "Windows Update blocked", "Subscription expired"]
+  steps: ["Open Windows Security > Virus & threat protection > Protection updates > Check for updates."]
+  fix: {id: open_settings, params: {target: security}}
+  search: "update Windows Defender definitions"
+
+- id: security.firewall.off
+  category: security
+  severity: critical
+  title: "Firewall is off ({security.firewall_off_profiles})"
+  when: {fact: security.firewall_all_on, op: false}
+  explanation: "The Windows Firewall is disabled for the {security.firewall_off_profiles} network profile(s), letting other devices reach services on this PC."
+  causes: ["Turned off for troubleshooting and never re-enabled", "Third-party security software"]
+  steps: ["Turn the firewall back on (one-click, reversible).", "Or open Windows Security > Firewall & network protection."]
+  fix: {id: enable_firewall}
+  learn_more:
+    - {title: "Windows Firewall overview", url: "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/"}
+  search: "turn on Windows Firewall"
+  penalty: 40
+
+- id: security.uac.off
+  category: security
+  severity: warning
+  title: "User Account Control is disabled"
+  when: {fact: security.uac_enabled, op: false}
+  explanation: "With UAC off, every program runs with full admin rights, so malware can change the system silently."
+  causes: ["Disabled by a tweak tool or policy"]
+  steps: ["Search for 'Change User Account Control settings' and move the slider to the default level, then restart."]
+  learn_more:
+    - {title: "User Account Control overview", url: "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/"}
+  search: "enable User Account Control Windows"
+
+- id: security.secure_boot.off
+  category: security
+  severity: info
+  title: "Secure Boot is turned off"
+  when: {fact: security.secure_boot, op: false}
+  explanation: "Secure Boot blocks boot-level malware (rootkits). It is required by Windows 11 and some games' anti-cheat."
+  causes: ["Disabled in firmware settings", "PC set to legacy/CSM boot"]
+  steps: ["Enter the UEFI/BIOS setup and enable Secure Boot (requires UEFI mode, not CSM)."]
+  learn_more:
+    - {title: "Secure Boot", url: "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-secure-boot"}
+  search: "enable Secure Boot BIOS {board.system_manufacturer}"
+
+- id: board.bios.old
+  category: security
+  severity: info
+  title: "BIOS/UEFI firmware is {board.bios_age_days} days old"
+  when: {fact: board.bios_age_days, op: gt, value: 1460}
+  explanation: "Firmware version {board.bios_version} ({board.bios_date}) is over four years old. Firmware updates fix security holes and stability bugs."
+  causes: ["Firmware is rarely updated automatically"]
+  steps: ["Look up {board.system_manufacturer} {board.system_model} on the maker's support site.",
+          "Only install a BIOS update made for your exact model, on mains power."]
+  search: "{board.system_manufacturer} {board.system_model} BIOS update"
+
+# ============================================================================ POWER
+- id: battery.wear.high
+  category: power
+  severity: warning
+  title: "Battery has lost {battery.wear_percent}% of its capacity"
+  when: {fact: battery.wear_percent, op: ge, value: 40}
+  explanation: "The battery now holds {battery.full_capacity_mwh} of {battery.design_capacity_mwh} mWh. Battery life will be much shorter than when new."
+  causes: ["Normal ageing", "Many charge cycles", "Heat"]
+  steps: ["Run 'powercfg /batteryreport' for a detailed history.", "Consider a replacement battery from the PC maker."]
+  learn_more:
+    - {title: "powercfg command-line options", url: "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options"}
+  search: "laptop battery replacement {board.system_model}"
+
+- id: battery.wear.moderate
+  category: power
+  severity: info
+  title: "Battery has worn {battery.wear_percent}%"
+  when: {all: [{fact: battery.wear_percent, op: ge, value: 20}, {fact: battery.wear_percent, op: lt, value: 40}]}
+  explanation: "Some capacity loss is normal over time. Avoiding heat and constant 100% charge slows it down."
+  causes: ["Normal ageing"]
+  steps: ["Enable your maker's battery-care / charge-limit option if available."]
+  search: "extend laptop battery life charge limit"
+
+- id: battery.cycles.high
+  category: power
+  severity: info
+  title: "Battery has {battery.cycle_count} charge cycles"
+  when: {fact: battery.cycle_count, op: gt, value: 800}
+  explanation: "Most laptop batteries are rated for 300-1000 cycles. This battery is near the end of its rated life."
+  causes: ["Heavy use over several years"]
+  steps: ["Plan for a battery replacement."]
+  search: "laptop battery cycle count limit"
+
+- id: power.plan.saver
+  category: power
+  severity: info
+  title: "Power saver plan is active while plugged in"
+  when: {all: [{fact: power.plan_kind, op: eq, value: "Power saver"}, {fact: power.on_ac, op: true}]}
+  explanation: "The Power saver plan limits CPU speed even on mains power, making the PC slower than it needs to be."
+  causes: ["Plan selected manually or by a utility"]
+  steps: ["Switch to the Balanced plan (one-click, reversible)."]
+  fix: {id: set_power_plan, params: {guid: "381b4222-f694-41f0-9685-ff5bb260df2e"}}
+  learn_more:
+    - {title: "powercfg command-line options", url: "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options"}
+  search: "Windows power plan balanced vs power saver"
+
+- id: power.plan.high_on_battery
+  category: power
+  severity: info
+  title: "High performance plan on a laptop running on battery"
+  when: {all: [{fact: power.plan_kind, op: in, value: ["High performance", "Ultimate Performance"]}, {fact: power.on_ac, op: false}, {fact: power.is_laptop, op: true}]}
+  explanation: "This plan keeps the CPU at high clocks and drains the battery quickly."
+  causes: ["Plan left on after gaming or heavy work"]
+  steps: ["Switch to Balanced when on battery."]
+  fix: {id: set_power_plan, params: {guid: "381b4222-f694-41f0-9685-ff5bb260df2e"}}
+  search: "laptop battery drains fast power plan"

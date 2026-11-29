@@ -1,0 +1,19 @@
+{
+  "powercfg_list": "\nExisting Power Schemes (* Active)\n-----------------------------------\nPower Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)\nPower Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)\nPower Scheme GUID: a1841308-3541-4fab-bc81-f71556f20b4a  (Power saver) *\n",
+  "netsh_wlan": "\nThere is 1 interface on the system:\n\n    Name                   : Wi-Fi\n    Description            : Intel(R) Wi-Fi 6 AX201 160MHz\n    GUID                   : 5a1e6b2c-1111-2222-3333-444455556666\n    Physical address       : 3c:58:c2:11:22:33\n    State                  : connected\n    SSID                   : HomeNet\n    BSSID                  : 9c:53:22:aa:bb:cc\n    Network type           : Infrastructure\n    Radio type             : 802.11ax\n    Channel                : 36\n    Receive rate (Mbps)    : 574\n    Transmit rate (Mbps)   : 574\n    Signal                 : 42%\n    Profile                : HomeNet\n",
+  "smartctl_ata": {
+    "model_name": "WDC WD10EZEX-08WN4A0", "serial_number": "WD-WCC6Y7ABCDEF", "rotation_rate": 7200,
+    "device": {"protocol": "ATA"}, "smart_status": {"passed": false}, "temperature": {"current": 52},
+    "power_on_time": {"hours": 41000},
+    "ata_smart_attributes": {"table": [
+      {"name": "Reallocated_Sector_Ct", "value": 90, "raw": {"value": 312}},
+      {"name": "Current_Pending_Sector", "value": 100, "raw": {"value": 16}},
+      {"name": "Power_On_Hours", "value": 50, "raw": {"value": 41000}}]}
+  },
+  "smartctl_nvme": {
+    "model_name": "Samsung SSD 970 EVO Plus 1TB", "serial_number": "S4EWNX0N123456", "rotation_rate": 0,
+    "device": {"protocol": "NVMe"}, "smart_status": {"passed": true}, "temperature": {"current": 39},
+    "power_on_time": {"hours": 8800},
+    "nvme_smart_health_information_log": {"percentage_used": 84, "media_errors": 0}
+  }
+}

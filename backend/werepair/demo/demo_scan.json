@@ -1,0 +1,704 @@
+{
+ "meta": {
+  "description": "Sample Windows 11 laptop scan used by --demo mode and tests. All values are fictional.",
+  "platform": "windows"
+ },
+ "sections": {
+  "cpu": {
+   "label": "Processor",
+   "status": "ok",
+   "data": {
+    "model": "Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+    "cores_physical": 4,
+    "cores_logical": 8,
+    "load_percent": 34.5,
+    "per_core_percent": [
+     41,
+     22,
+     38,
+     30,
+     45,
+     29,
+     33,
+     38
+    ],
+    "freq_current_mhz": 2803,
+    "freq_max_mhz": 2803,
+    "performance_percent": 104.2,
+    "temperature_c": 88.0,
+    "throttled": false
+   },
+   "error": null
+  },
+  "memory": {
+   "label": "Memory",
+   "status": "ok",
+   "data": {
+    "total_gb": 15.7,
+    "available_gb": 4.1,
+    "used_percent": 73.9,
+    "swap_total_gb": 2.4,
+    "swap_used_percent": 18.0,
+    "speed_mhz": 3200,
+    "rated_speed_mhz": 3200,
+    "modules": [
+     {
+      "slot": "DIMM 0",
+      "manufacturer": "Samsung",
+      "capacity_gb": 8.0,
+      "speed_mhz": 3200,
+      "configured_mhz": 3200,
+      "part_number": "M471A1K43DB1-CWE"
+     },
+     {
+      "slot": "DIMM 1",
+      "manufacturer": "Samsung",
+      "capacity_gb": 8.0,
+      "speed_mhz": 3200,
+      "configured_mhz": 3200,
+      "part_number": "M471A1K43DB1-CWE"
+     }
+    ],
+    "slots_used": 2,
+    "pagefile_enabled": true,
+    "pagefile_auto_managed": true,
+    "pagefile_size_mb": 2432,
+    "commit_percent": 71.2
+   },
+   "error": null
+  },
+  "storage": {
+   "label": "Storage & SMART",
+   "status": "ok",
+   "data": {
+    "volumes": [
+     {
+      "mount": "C:\\",
+      "device": "C:\\",
+      "fs": "NTFS",
+      "total_gb": 475.8,
+      "free_gb": 41.3,
+      "free_percent": 8.7,
+      "is_system": true
+     },
+     {
+      "mount": "D:\\",
+      "device": "D:\\",
+      "fs": "NTFS",
+      "total_gb": 931.5,
+      "free_gb": 402.6,
+      "free_percent": 43.2,
+      "is_system": false
+     }
+    ],
+    "physical": [
+     {
+      "model": "SAMSUNG MZVLB512HBJQ-000L7",
+      "serial": "S4ENNX0R123456",
+      "media_type": "SSD",
+      "interface": "NVMe",
+      "smart_ok": true,
+      "health": "Healthy",
+      "temperature_c": 47,
+      "reallocated_sectors": null,
+      "pending_sectors": null,
+      "wear_percent": 6,
+      "power_on_hours": 5120,
+      "media_errors": 0
+     },
+     {
+      "model": "WDC WD10EZEX-08WN4A0",
+      "serial": "WD-WCC6Y7ABCDEF",
+      "media_type": "HDD",
+      "interface": "SATA",
+      "smart_ok": true,
+      "health": "Healthy",
+      "temperature_c": 41,
+      "reallocated_sectors": 8,
+      "pending_sectors": 0,
+      "wear_percent": null,
+      "power_on_hours": 21877,
+      "media_errors": 0
+     }
+    ],
+    "temp_gb": 3.42,
+    "temp_paths": [
+     "C:\\Users\\alex\\AppData\\Local\\Temp"
+    ]
+   },
+   "error": null
+  },
+  "gpu": {
+   "label": "Graphics",
+   "status": "ok",
+   "data": {
+    "gpus": [
+     {
+      "name": "Intel(R) Iris(R) Xe Graphics",
+      "vendor": "intel",
+      "driver_version": "31.0.101.3413",
+      "driver_date": "2025-09-20",
+      "driver_age_days": 435,
+      "memory_mb": 1024,
+      "resolution": "1920x1080",
+      "refresh_hz": 60,
+      "status": "OK",
+      "is_basic_driver": false,
+      "temperature_c": null,
+      "driver_page": "https://www.intel.com/content/www/us/en/support/detect.html"
+     }
+    ],
+    "count": 1
+   },
+   "error": null
+  },
+  "battery": {
+   "label": "Battery",
+   "status": "ok",
+   "data": {
+    "present": true,
+    "percent": 86,
+    "plugged": true,
+    "design_capacity_mwh": 56000,
+    "full_capacity_mwh": 40880,
+    "wear_percent": 27.0,
+    "cycle_count": 412
+   },
+   "error": null
+  },
+  "board": {
+   "label": "Motherboard & BIOS",
+   "status": "ok",
+   "data": {
+    "system_manufacturer": "Dell Inc.",
+    "system_model": "Inspiron 5502",
+    "is_laptop": true,
+    "board_manufacturer": "Dell Inc.",
+    "board_product": "0J7T8C",
+    "board_serial": "/9XK2LM3/CNPE10012B00D1/",
+    "bios_vendor": "Dell Inc.",
+    "bios_version": "1.9.0",
+    "bios_date": "2022-03-14",
+    "bios_age_days": 1721,
+    "bios_serial": "9XK2LM3"
+   },
+   "error": null
+  },
+  "network": {
+   "label": "Network",
+   "status": "ok",
+   "data": {
+    "adapters": [
+     {
+      "name": "Wi-Fi",
+      "is_up": true,
+      "speed_mbps": 144,
+      "type": "wireless",
+      "ipv4": "192.168.1.42",
+      "mac": "3C-58-C2-11-22-33",
+      "signal_percent": 38,
+      "ssid": "HomeNet"
+     },
+     {
+      "name": "Ethernet",
+      "is_up": false,
+      "speed_mbps": null,
+      "type": "wired",
+      "ipv4": null,
+      "mac": "54-BF-64-44-55-66",
+      "signal_percent": null,
+      "ssid": null
+     }
+    ],
+    "internet_ok": true,
+    "latency_ms": 48.3,
+    "packet_loss_percent": 0.0,
+    "dns_ok": true,
+    "dns_ms": 312.4
+   },
+   "error": null
+  },
+  "devices": {
+   "label": "Monitors & USB",
+   "status": "ok",
+   "data": {
+    "monitors": [
+     {
+      "name": "Built-in display",
+      "manufacturer": "BOE",
+      "serial": null
+     },
+     {
+      "name": "DELL P2419H",
+      "manufacturer": "DEL",
+      "serial": "CN0ABC123"
+     }
+    ],
+    "usb_devices": [
+     {
+      "name": "USB Composite Device",
+      "status": "OK",
+      "error_code": 0
+     },
+     {
+      "name": "Logitech USB Receiver",
+      "status": "OK",
+      "error_code": 0
+     },
+     {
+      "name": "Integrated Webcam",
+      "status": "OK",
+      "error_code": 0
+     }
+    ],
+    "usb_problem_count": 0
+   },
+   "error": null
+  },
+  "os": {
+   "label": "Windows version",
+   "status": "ok",
+   "data": {
+    "name": "Microsoft Windows 11 Home",
+    "version": "10.0.26200",
+    "build": "26200",
+    "display_version": "25H2",
+    "architecture": "64-bit",
+    "hostname": "ALEX-LAPTOP",
+    "username": "alex",
+    "install_date": "2024-02-10",
+    "uptime_days": 16.2,
+    "pending_reboot": true,
+    "last_update_days": 24,
+    "supported": true,
+    "end_of_support": "2027-10-12"
+   },
+   "error": null
+  },
+  "updates": {
+   "label": "Windows Update",
+   "status": "ok",
+   "data": {
+    "pending_count": 3,
+    "pending_security_count": 1,
+    "pending": [
+     {
+      "title": "2026-11 Cumulative Update for Windows 11 Version 25H2 for x64-based Systems",
+      "severity": "Important",
+      "kb": "5071234"
+     },
+     {
+      "title": "Security Intelligence Update for Microsoft Defender Antivirus",
+      "severity": null,
+      "kb": "2267602"
+     },
+     {
+      "title": "Intel Corporation - Display - 32.0.101.6881",
+      "severity": null,
+      "kb": ""
+     }
+    ]
+   },
+   "error": null
+  },
+  "drivers": {
+   "label": "Device drivers",
+   "status": "ok",
+   "data": {
+    "problem_devices": [
+     {
+      "name": "PCI Simple Communications Controller",
+      "error_code": 28,
+      "error": "Drivers not installed",
+      "device_class": null
+     }
+    ],
+    "problem_count": 1,
+    "third_party_drivers": [
+     {
+      "device": "Realtek PCIe GbE Family Controller",
+      "provider": "Realtek",
+      "version": "10.38.1118.2019",
+      "age_days": 2560,
+      "device_class": "NET"
+     },
+     {
+      "device": "Realtek Audio",
+      "provider": "Realtek Semiconductor Corp.",
+      "version": "6.0.9049.1",
+      "age_days": 1490,
+      "device_class": "MEDIA"
+     },
+     {
+      "device": "Intel(R) Wi-Fi 6 AX201 160MHz",
+      "provider": "Intel",
+      "version": "22.150.0.3",
+      "age_days": 1180,
+      "device_class": "NET"
+     }
+    ],
+    "old_driver_count": 2
+   },
+   "error": null
+  },
+  "startup": {
+   "label": "Startup programs",
+   "status": "ok",
+   "data": {
+    "items": [
+     {
+      "name": "OneDrive",
+      "command": "\"C:\\Program Files\\OneDrive\\OneDrive.exe\" --autostart",
+      "scope": "HKCU",
+      "enabled": true,
+      "requires_admin": false
+     },
+     {
+      "name": "Steam",
+      "command": "\"C:\\Program Files\\Steam\\Steam.exe\" --autostart",
+      "scope": "HKCU",
+      "enabled": true,
+      "requires_admin": false
+     },
+     {
+      "name": "Discord",
+      "command": "\"C:\\Program Files\\Discord\\Discord.exe\" --autostart",
+      "scope": "HKCU",
+      "enabled": true,
+      "requires_admin": false
+     },
+     {
+      "name": "Spotify",
+      "command": "\"C:\\Program Files\\Spotify\\Spotify.exe\" --autostart",
+      "scope": "HKCU",
+      "enabled": true,
+      "requires_admin": false
+     },
+     {
+      "name": "SecurityHealth",
+      "command": "\"C:\\Program Files\\SecurityHealth\\SecurityHealth.exe\" --autostart",
+      "scope": "HKLM",
+      "enabled": true,
+      "requires_admin": true
+     },
+     {
+      "name": "RtkAudUService",
+      "command": "\"C:\\Program Files\\RtkAudUService\\RtkAudUService.exe\" --autostart",
+      "scope": "HKLM",
+      "enabled": true,
+      "requires_admin": true
+     },
+     {
+      "name": "Adobe Creative Cloud",
+      "command": "\"C:\\Program Files\\Adobe Creative Cloud\\Adobe Creative Cloud.exe\" --autostart",
+      "scope": "HKLM32",
+      "enabled": true,
+      "requires_admin": true
+     },
+     {
+      "name": "Microsoft Teams",
+      "command": "\"C:\\Program Files\\Microsoft Teams\\Microsoft Teams.exe\" --autostart",
+      "scope": "HKCU",
+      "enabled": false,
+      "requires_admin": false
+     },
+     {
+      "name": "Zoom",
+      "command": "\"C:\\Program Files\\Zoom\\Zoom.exe\" --autostart",
+      "scope": "HKCU",
+      "enabled": true,
+      "requires_admin": false
+     },
+     {
+      "name": "Dropbox",
+      "command": "\"C:\\Program Files\\Dropbox\\Dropbox.exe\" --autostart",
+      "scope": "HKCU",
+      "enabled": true,
+      "requires_admin": false
+     },
+     {
+      "name": "IAStorIcon",
+      "command": "\"C:\\Program Files\\IAStorIcon\\IAStorIcon.exe\" --autostart",
+      "scope": "HKLM",
+      "enabled": true,
+      "requires_admin": true
+     },
+     {
+      "name": "Logitech Download Assistant",
+      "command": "\"C:\\Program Files\\Logitech Download Assistant\\Logitech Download Assistant.exe\" --autostart",
+      "scope": "HKLM",
+      "enabled": true,
+      "requires_admin": true
+     },
+     {
+      "name": "EpicGamesLauncher",
+      "command": "\"C:\\Program Files\\EpicGamesLauncher\\EpicGamesLauncher.exe\" --autostart",
+      "scope": "HKCU",
+      "enabled": true,
+      "requires_admin": false
+     },
+     {
+      "name": "Send to OneNote.lnk",
+      "command": "\"C:\\Program Files\\Send to OneNote.lnk\\Send to OneNote.lnk.exe\" --autostart",
+      "scope": "StartupUser",
+      "enabled": true,
+      "requires_admin": false
+     }
+    ],
+    "enabled_count": 13,
+    "total_count": 14
+   },
+   "error": null
+  },
+  "processes": {
+   "label": "Running processes",
+   "status": "ok",
+   "data": {
+    "count": 214,
+    "top_cpu": [
+     {
+      "pid": 10244,
+      "name": "msedge.exe",
+      "cpu_percent": 9.8,
+      "memory_mb": 612.4
+     },
+     {
+      "pid": 4412,
+      "name": "MsMpEng.exe",
+      "cpu_percent": 6.1,
+      "memory_mb": 288.0
+     },
+     {
+      "pid": 8820,
+      "name": "Discord.exe",
+      "cpu_percent": 3.4,
+      "memory_mb": 301.2
+     },
+     {
+      "pid": 2010,
+      "name": "explorer.exe",
+      "cpu_percent": 1.2,
+      "memory_mb": 142.9
+     }
+    ],
+    "top_memory": [
+     {
+      "pid": 10244,
+      "name": "msedge.exe",
+      "cpu_percent": 9.8,
+      "memory_mb": 1612.4
+     },
+     {
+      "pid": 8820,
+      "name": "Discord.exe",
+      "cpu_percent": 3.4,
+      "memory_mb": 501.2
+     },
+     {
+      "pid": 5512,
+      "name": "Spotify.exe",
+      "cpu_percent": 0.6,
+      "memory_mb": 388.7
+     },
+     {
+      "pid": 4412,
+      "name": "MsMpEng.exe",
+      "cpu_percent": 6.1,
+      "memory_mb": 288.0
+     }
+    ]
+   },
+   "error": null
+  },
+  "apps": {
+   "label": "Installed apps",
+   "status": "ok",
+   "data": {
+    "installed": [
+     {
+      "name": "7-Zip 24.09 (x64)",
+      "version": "24.09",
+      "publisher": "Igor Pavlov",
+      "size_mb": null
+     },
+     {
+      "name": "Adobe Creative Cloud",
+      "version": "6.4.0.361",
+      "publisher": "Adobe Inc.",
+      "size_mb": null
+     },
+     {
+      "name": "Discord",
+      "version": "1.0.9180",
+      "publisher": "Discord Inc.",
+      "size_mb": null
+     },
+     {
+      "name": "Google Chrome",
+      "version": "131.0.6778.86",
+      "publisher": "Google LLC",
+      "size_mb": null
+     },
+     {
+      "name": "Microsoft 365 - en-us",
+      "version": "16.0.18129",
+      "publisher": "Microsoft Corporation",
+      "size_mb": null
+     },
+     {
+      "name": "Spotify",
+      "version": "1.2.52",
+      "publisher": "Spotify AB",
+      "size_mb": null
+     },
+     {
+      "name": "Steam",
+      "version": "2.10.91.91",
+      "publisher": "Valve Corporation",
+      "size_mb": null
+     },
+     {
+      "name": "VLC media player",
+      "version": "3.0.21",
+      "publisher": "VideoLAN",
+      "size_mb": null
+     },
+     {
+      "name": "Zoom Workplace",
+      "version": "6.2.11",
+      "publisher": "Zoom Video Communications",
+      "size_mb": null
+     }
+    ],
+    "count": 9
+   },
+   "error": null
+  },
+  "security": {
+   "label": "Antivirus & firewall",
+   "status": "ok",
+   "data": {
+    "antivirus": [
+     {
+      "name": "Windows Defender",
+      "enabled": true,
+      "up_to_date": true
+     }
+    ],
+    "antivirus_active": true,
+    "antivirus_up_to_date": true,
+    "defender_realtime": true,
+    "defender_signature_age_days": 9,
+    "tamper_protection": true,
+    "firewall": {
+     "domain": true,
+     "private": true,
+     "public": false
+    },
+    "firewall_all_on": false,
+    "firewall_off_profiles": [
+     "public"
+    ],
+    "uac_enabled": true,
+    "secure_boot": true,
+    "tpm_present": true,
+    "tpm_version": "2.0"
+   },
+   "error": null
+  },
+  "events": {
+   "label": "Event log (crashes & errors)",
+   "status": "ok",
+   "data": {
+    "bsod_30d": 0,
+    "unexpected_shutdowns_30d": 1,
+    "app_crashes_7d": 12,
+    "app_hangs_7d": 3,
+    "disk_errors_30d": 0,
+    "whea_errors_30d": 0,
+    "whea_memory_30d": 0,
+    "display_driver_resets_30d": 2,
+    "service_failures_7d": 4,
+    "recent": [
+     {
+      "time": "2026-11-28T19:42:10+05:30",
+      "source": "Application Error",
+      "id": 1000,
+      "level": "Error",
+      "message": "Faulting application name: Discord.exe, version: 1.0.9180.0, faulting module name: ntdll.dll"
+     },
+     {
+      "time": "2026-11-27T21:05:44+05:30",
+      "source": "Display",
+      "id": 4101,
+      "level": "Warning",
+      "message": "Display driver igfx stopped responding and has successfully recovered."
+     },
+     {
+      "time": "2026-11-27T08:13:02+05:30",
+      "source": "Service Control Manager",
+      "id": 7000,
+      "level": "Error",
+      "message": "The Intel(R) Content Protection HDCP Service service failed to start due to the following error"
+     }
+    ]
+   },
+   "error": null
+  },
+  "services": {
+   "label": "Windows services",
+   "status": "ok",
+   "data": {
+    "failed": [
+     {
+      "name": "cplspcon",
+      "display_name": "Intel(R) Content Protection HDCP Service",
+      "state": "Stopped",
+      "start_mode": "Auto",
+      "exit_code": 1053
+     }
+    ],
+    "failed_count": 1
+   },
+   "error": null
+  },
+  "power": {
+   "label": "Power plan",
+   "status": "ok",
+   "data": {
+    "plans": [
+     {
+      "guid": "381b4222-f694-41f0-9685-ff5bb260df2e",
+      "name": "Balanced",
+      "active": false
+     },
+     {
+      "guid": "a1841308-3541-4fab-bc81-f71556f20b4a",
+      "name": "Power saver",
+      "active": true
+     }
+    ],
+    "plan_guid": "a1841308-3541-4fab-bc81-f71556f20b4a",
+    "plan_name": "Power saver",
+    "plan_kind": "Power saver",
+    "is_laptop": true,
+    "on_ac": true
+   },
+   "error": null
+  },
+  "perf": {
+   "label": "Performance benchmarks",
+   "status": "ok",
+   "data": {
+    "boot_seconds": 71.4,
+    "uptime_days": 16.2,
+    "last_boot": "2026-11-13T09:12:00+00:00",
+    "cpu_score_mbps": 1610,
+    "ram_mbps": 9800,
+    "disk_write_mbps": 1240,
+    "disk_read_mbps": 2650
+   },
+   "error": null
+  }
+ }
+}

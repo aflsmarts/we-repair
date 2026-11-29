@@ -1,0 +1,88 @@
+{
+  "video_controllers": [
+    {"Name": "NVIDIA GeForce RTX 3060", "AdapterCompatibility": "NVIDIA", "DriverVersion": "31.0.15.3623",
+     "DriverDate": "/Date(1688169600000)/", "AdapterRAM": 4293918720, "CurrentHorizontalResolution": 2560,
+     "CurrentVerticalResolution": 1440, "CurrentRefreshRate": 144, "Status": "OK"},
+    {"Name": "Microsoft Basic Display Adapter", "AdapterCompatibility": "(Standard display types)",
+     "DriverVersion": "10.0.22621.1", "DriverDate": "/Date(1150848000000)/", "AdapterRAM": null,
+     "CurrentHorizontalResolution": null, "CurrentVerticalResolution": null, "CurrentRefreshRate": null, "Status": "OK"}
+  ],
+  "baseboard": {"Manufacturer": "ASUSTeK COMPUTER INC.", "Product": "TUF GAMING B550-PLUS", "SerialNumber": "210685723100342"},
+  "bios": {"Manufacturer": "American Megatrends Inc.", "SMBIOSBIOSVersion": "2803", "ReleaseDate": "/Date(1635724800000)/", "SerialNumber": "System Serial Number"},
+  "computer_system": {"Manufacturer": "ASUS", "Model": "System Product Name", "PCSystemType": 1},
+  "monitors": [
+    {"UserFriendlyName": [68, 69, 76, 76, 32, 80, 50, 52, 49, 57, 72, 0, 0], "ManufacturerName": [68, 69, 76, 0], "SerialNumberID": [67, 78, 48, 49, 50, 51, 0]}
+  ],
+  "usb": [
+    {"Name": "USB Root Hub (USB 3.0)", "Status": "OK", "ConfigManagerErrorCode": 0},
+    {"Name": "Unknown USB Device (Device Descriptor Request Failed)", "Status": "Error", "ConfigManagerErrorCode": 43}
+  ],
+  "os": {"Caption": "Microsoft Windows 10 Pro", "Version": "10.0.19045", "BuildNumber": "19045", "OSArchitecture": "64-bit",
+         "CSName": "DESKTOP-7Q2K1LM", "InstallDate": "/Date(1609459200000)/", "LastBootUpTime": "/Date(1700000000000)/"},
+  "updates": [
+    {"Title": "2026-11 Security Update for Windows 10 Version 22H2 (KB5070001)", "Severity": "Critical", "Kb": "5070001", "Driver": false},
+    {"Title": "Windows Malicious Software Removal Tool x64 - v5.130", "Severity": null, "Kb": "890830", "Driver": false},
+    {"Title": "Realtek Semiconductor Corp. - Extension - 10.0.22000.2", "Severity": "", "Kb": "", "Driver": true}
+  ],
+  "problem_devices": [
+    {"Name": "Base System Device", "PNPDeviceID": "PCI\\VEN_1022&DEV_1649", "PNPClass": null, "ConfigManagerErrorCode": 28},
+    {"Name": "Bluetooth Adapter", "PNPDeviceID": "USB\\VID_8087", "PNPClass": "Bluetooth", "ConfigManagerErrorCode": 22},
+    {"Name": "Generic USB Audio", "PNPDeviceID": "USB\\VID_0D8C", "PNPClass": "MEDIA", "ConfigManagerErrorCode": 10}
+  ],
+  "signed_drivers": [
+    {"DeviceName": "Realtek PCIe 2.5GbE Family Controller", "DeviceClass": "NET", "DriverVersion": "10.38.1118.2019", "DriverDate": "20191118000000.******+***", "DriverProviderName": "Realtek"},
+    {"DeviceName": "High Definition Audio Device", "DeviceClass": "MEDIA", "DriverVersion": "10.0.19041.1", "DriverDate": "20060621000000.******+***", "DriverProviderName": "Microsoft"},
+    {"DeviceName": "NVIDIA GeForce RTX 3060", "DeviceClass": "DISPLAY", "DriverVersion": "31.0.15.3623", "DriverDate": "20230701000000.******+***", "DriverProviderName": "NVIDIA"},
+    {"DeviceName": "AMD SMBus", "DeviceClass": "SYSTEM", "DriverVersion": "5.12.0.38", "DriverDate": "20181030000000.******+***", "DriverProviderName": "Advanced Micro Devices, Inc"},
+    {"DeviceName": "USB Input Device", "DeviceClass": "HIDCLASS", "DriverVersion": "10.0.1", "DriverDate": "20100101000000.******+***", "DriverProviderName": "Contoso"}
+  ],
+  "startup": [
+    {"Name": "Steam", "Command": "\"C:\\Program Files (x86)\\Steam\\steam.exe\" -silent", "Scope": "HKCU", "Enabled": true},
+    {"Name": "Discord", "Command": "C:\\Users\\sam\\AppData\\Local\\Discord\\Update.exe --processStart Discord.exe", "Scope": "HKCU", "Enabled": false},
+    {"Name": "RtkAudUService", "Command": "\"C:\\Windows\\System32\\RtkAudUService64.exe\" -background", "Scope": "HKLM", "Enabled": true},
+    {"Name": "Send to OneNote.lnk", "Command": "C:\\Users\\sam\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\Send to OneNote.lnk", "Scope": "StartupUser", "Enabled": true}
+  ],
+  "apps": [
+    {"DisplayName": "Google Chrome", "DisplayVersion": "131.0.6778.86", "Publisher": "Google LLC", "EstimatedSize": 512000},
+    {"DisplayName": "7-Zip 24.09 (x64)", "DisplayVersion": "24.09", "Publisher": "Igor Pavlov", "EstimatedSize": 5800},
+    {"DisplayName": "Google Chrome", "DisplayVersion": "131.0.6778.86", "Publisher": "Google LLC", "EstimatedSize": 512000},
+    {"DisplayName": "", "DisplayVersion": "1.0"}
+  ],
+  "services": [
+    {"Name": "gupdate", "DisplayName": "Google Update Service (gupdate)", "State": "Stopped", "StartMode": "Auto", "ExitCode": 0},
+    {"Name": "sppsvc", "DisplayName": "Software Protection", "State": "Stopped", "StartMode": "Auto", "ExitCode": 0},
+    {"Name": "Spooler", "DisplayName": "Print Spooler", "State": "Stopped", "StartMode": "Auto", "ExitCode": 1067},
+    {"Name": "MapsBroker", "DisplayName": "Downloaded Maps Manager", "State": "Stopped", "StartMode": "Auto", "ExitCode": 1077},
+    {"Name": "edgeupdate", "DisplayName": "Microsoft Edge Update Service", "State": "Stopped", "StartMode": "Auto", "ExitCode": 1}
+  ],
+  "security": {
+    "av": [{"displayName": "Windows Defender", "productState": 393472}, {"displayName": "Avast Antivirus", "productState": 266240}],
+    "defender": {"AMServiceEnabled": true, "AntivirusEnabled": false, "RealTimeProtectionEnabled": false, "AntivirusSignatureAge": 12, "IsTamperProtected": true},
+    "firewall": [{"Name": "Domain", "Enabled": 1}, {"Name": "Private", "Enabled": 1}, {"Name": "Public", "Enabled": 0}],
+    "uac": 1, "secure_boot": false, "tpm": {"IsEnabled_InitialValue": true, "SpecVersion": "2.0, 0, 1.59"}
+  },
+  "events": {"bsod_30d": 2, "unexpected_shutdowns_30d": 3, "app_crashes_7d": "4", "app_hangs_7d": 0, "disk_errors_30d": 5,
+             "whea_errors_30d": 1, "whea_memory_30d": 0, "display_driver_resets_30d": 0, "service_failures_7d": 1,
+             "recent": {"time": "2026-11-20T10:00:00+00:00", "source": "Microsoft-Windows-WER-SystemErrorReporting", "id": 1001, "level": "Error", "message": "The computer has rebooted from a bugcheck."}},
+  "memory_modules": [
+    {"DeviceLocator": "DIMM_A2", "Manufacturer": "G Skill Intl", "Capacity": 8589934592, "Speed": 3600, "ConfiguredClockSpeed": 2133, "PartNumber": "F4-3600C16-8GVKC  "},
+    {"DeviceLocator": "DIMM_B2", "Manufacturer": "G Skill Intl", "Capacity": 8589934592, "Speed": 3600, "ConfiguredClockSpeed": 2133, "PartNumber": "F4-3600C16-8GVKC  "}
+  ],
+  "pagefile": {"cs": {"AutomaticManagedPagefile": false}, "usage": [], "os": {"TotalVirtualMemorySize": 16777216, "FreeVirtualMemory": 1258291}},
+  "battery": {"static": [{"DesignedCapacity": 50000}], "full": [{"FullChargedCapacity": 27500}], "cycles": [{"CycleCount": 864}]},
+  "physical_disks": [
+    {"DeviceId": "0", "FriendlyName": "Samsung SSD 980 1TB", "SerialNumber": "0025_3852_1150_0E31.", "MediaType": 4, "BusType": 17, "HealthStatus": 0},
+    {"DeviceId": "1", "FriendlyName": "ST2000DM008-2FR102", "SerialNumber": "ZFL1ABCD", "MediaType": 3, "BusType": 11, "HealthStatus": 1}
+  ],
+  "reliability": [
+    {"DeviceId": "0", "Temperature": 44, "Wear": 3, "PowerOnHours": 4200, "ReadErrorsUncorrected": 0, "WriteErrorsUncorrected": 0},
+    {"DeviceId": "1", "Temperature": 38, "Wear": 0, "PowerOnHours": 30111, "ReadErrorsUncorrected": 14, "WriteErrorsUncorrected": 0}
+  ],
+  "hwmon_sensors": [
+    {"Name": "CPU Core #1", "SensorType": "Temperature", "Value": 61.0, "Parent": "/amdcpu/0"},
+    {"Name": "Core (Tctl/Tdie)", "SensorType": "Temperature", "Value": 67.5, "Parent": "/amdcpu/0"},
+    {"Name": "GPU Core", "SensorType": "Temperature", "Value": 58.0, "Parent": "/gpu-nvidia/0"},
+    {"Name": "CPU Total", "SensorType": "Load", "Value": 12.0, "Parent": "/amdcpu/0"}
+  ],
+  "acpi_zones": [{"CurrentTemperature": 3232}, {"CurrentTemperature": 0}, {"CurrentTemperature": 3482}]
+}

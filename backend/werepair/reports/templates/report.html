@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>We Repair report - {{ generated }}</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm; }
+  body { font-family: {% if pdf %}Helvetica{% else %}Inter, "Segoe UI", system-ui, sans-serif{% endif %}; color: #1f2937; font-size: 10.5pt; line-height: 1.45; {% if not pdf %}max-width: 920px; margin: 32px auto; padding: 0 24px;{% endif %} }
+  h1 { font-size: 20pt; margin: 0 0 2px; color: #0f172a; }
+  h2 { font-size: 13pt; margin: 22px 0 8px; color: #0f172a; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; }
+  h3 { font-size: 11pt; margin: 0 0 4px; }
+  .muted { color: #6b7280; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { padding: 5px 6px; text-align: left; vertical-align: top; }
+  .kv td { border-bottom: 1px solid #f1f5f9; }
+  .kv td:first-child { width: 32%; color: #6b7280; }
+  .score { font-size: 34pt; font-weight: bold; }
+  .cat td { text-align: center; border: 1px solid #e5e7eb; }
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 9px; font-size: 8.5pt; font-weight: bold; color: #fff; }
+  .critical { background: #dc2626; } .warning { background: #d97706; } .info { background: #2563eb; }
+  .issue { border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; }
+  .good { color: #059669; } .mid { color: #d97706; } .bad { color: #dc2626; }
+  ol, ul { margin: 4px 0 4px 18px; padding: 0; }
+  .na { color: #9ca3af; font-style: italic; }
+  .foot { margin-top: 26px; font-size: 8.5pt; color: #9ca3af; }
+</style>
+</head>
+<body>
+<h1>We Repair - PC health report</h1>
+<div class="muted">Generated {{ generated }} · Scan from {{ scanned }}{% if scan.demo %} · <b>Sample data (demo mode)</b>{% endif %}</div>
+
+<h2>Health score</h2>
+<table><tr>
+  <td style="width:24%"><span class="score {{ score_class(scan.health.overall) }}">{{ scan.health.overall }}</span><span class="muted"> / 100</span></td>
+  <td><table class="cat"><tr>
+    {% for k, v in scan.health.categories.items() %}<td><div class="muted">{{ k|capitalize }}</div><b class="{{ score_class(v) }}">{{ v if v is not none else "n/a" }}</b></td>{% endfor %}
+  </tr></table></td>
+</tr></table>
+<p>{{ counts.critical }} critical · {{ counts.warning }} warnings · {{ counts.info }} suggestions</p>
+
+<h2>System</h2>
+<table class="kv">
+{% for label, value in system %}<tr><td>{{ label }}</td><td>{% if value is none %}<span class="na">Not available</span>{% else %}{{ value }}{% endif %}</td></tr>{% endfor %}
+</table>
+
+<h2>Issues and recommended fixes</h2>
+{% if not scan.issues %}<p class="good">No problems found.</p>{% endif %}
+{% for i in scan.issues %}
+<div class="issue">
+  <h3><span class="badge {{ i.severity }}">{{ i.severity|upper }}</span> {{ i.title }} <span class="muted">· {{ i.category }}</span></h3>
+  <div>{{ i.explanation }}</div>
+  {% if i.causes %}<div class="muted" style="margin-top:4px">Likely causes: {{ i.causes|join("; ") }}</div>{% endif %}
+  {% if i.steps %}<ol>{% for s in i.steps %}<li>{{ s }}</li>{% endfor %}</ol>{% endif %}
+  {% if i.learn_more %}<div class="muted">Learn more: {% for lm in i.learn_more %}<a href="{{ lm.url }}">{{ lm.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</div>{% endif %}
+</div>
+{% endfor %}
+
+<h2>Scan coverage</h2>
+<table class="kv">
+{% for name, sec in scan.sections.items() %}<tr><td>{{ sec.label }}</td><td>{{ sec.status }}{% if sec.error %} <span class="muted">- {{ sec.error }}</span>{% endif %}</td></tr>{% endfor %}
+</table>
+<div class="foot">Created by We Repair {{ scan.version }}. All data was collected locally on this PC.</div>
+</body>
+</html>
