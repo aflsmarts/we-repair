@@ -9,6 +9,18 @@ param([switch]$SkipTests, [switch]$Installer)
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path -Parent $PSScriptRoot)
 
+function Require($cmd, $name, $install) {
+  if (-not (Get-Command $cmd -ErrorAction SilentlyContinue)) {
+    Write-Host ""
+    Write-Host "$name is not installed (or not on PATH)." -ForegroundColor Red
+    Write-Host "Install it with:  $install" -ForegroundColor Yellow
+    Write-Host "Then close and reopen PowerShell and run this script again."
+    exit 1
+  }
+}
+Require python "Python 3.11+" "winget install Python.Python.3.12"
+Require npm "Node.js" "winget install OpenJS.NodeJS.LTS"
+
 if (-not (Test-Path .venv)) { py -3.11 -m venv .venv 2>$null; if (-not $?) { python -m venv .venv } }
 $py = ".\.venv\Scripts\python.exe"
 
