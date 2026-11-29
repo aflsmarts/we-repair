@@ -33,6 +33,15 @@ def test_video_controllers(cim):
     assert nv["resolution"] == "2560x1440" and nv["driver_page"].startswith("https://www.nvidia.com")
     assert not nv["is_basic_driver"] and basic["is_basic_driver"]
     assert basic["temperature_c"] is None
+    assert basic["driver_age_days"] is None          # inbox 2006 driver is not reported as outdated
+
+
+def test_run_ps_json_wraps_multiline_scripts(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(ps, "run_ps", lambda script, timeout=30: seen.setdefault("s", script) and '[{"a":1}]')
+    assert ps.run_ps_json("$x = 1\n$x\n") == [{"a": 1}]
+    assert seen["s"].startswith("& {") and "\n} | ConvertTo-Json" in seen["s"]
+    assert "\n |" not in seen["s"]
 
 
 def test_board(cim):

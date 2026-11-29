@@ -33,12 +33,15 @@ def parse_video_controllers(rows: list[dict[str, Any]], temps: list[float] | Non
         name = (r.get("Name") or "").strip()
         vendor = vendor_of(name, r.get("AdapterCompatibility"))
         ram = r.get("AdapterRAM")
+        dd = parse_ps_date(r.get("DriverDate"))
+        # Inbox Microsoft drivers (basic display, Hyper-V video) carry a fixed 2006 date: not "outdated".
+        inbox = vendor == "microsoft" or (dd is not None and dd.year <= 2006)
         gpus.append({
             "name": name or None,
             "vendor": vendor,
             "driver_version": r.get("DriverVersion"),
-            "driver_date": (d.date().isoformat() if (d := parse_ps_date(r.get("DriverDate"))) else None),
-            "driver_age_days": age_days(r.get("DriverDate")),
+            "driver_date": dd.date().isoformat() if dd else None,
+            "driver_age_days": None if inbox else age_days(r.get("DriverDate")),
             "memory_mb": int(ram) // (1024 * 1024) if ram else None,
             "resolution": (f"{r['CurrentHorizontalResolution']}x{r['CurrentVerticalResolution']}"
                            if r.get("CurrentHorizontalResolution") else None),

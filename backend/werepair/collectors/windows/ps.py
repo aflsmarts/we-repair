@@ -37,7 +37,9 @@ def run_ps(script: str, timeout: float = 30.0) -> str:
 
 def run_ps_json(script: str, timeout: float = 30.0, depth: int = 4) -> Any:
     """Run a PowerShell pipeline and parse its ``ConvertTo-Json`` output (``None`` if empty)."""
-    out = run_ps(f"{script} | ConvertTo-Json -Depth {depth} -Compress", timeout=timeout).strip()
+    # Wrap in a script block: multi-line scripts end with a newline, and a pipe at the start of a
+    # line is a parse error ("An empty pipe element is not allowed").
+    out = run_ps(f"& {{\n{script.strip()}\n}} | ConvertTo-Json -Depth {depth} -Compress", timeout=timeout).strip()
     if not out:
         return None
     return json.loads(out)

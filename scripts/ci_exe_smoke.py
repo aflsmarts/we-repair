@@ -62,7 +62,8 @@ def main() -> int:
         print(f"{'section':12} {'status':12} {'ms':>7}  error")
         failures = []
         for name, sec in scan["sections"].items():
-            print(f"{name:12} {sec['status']:12} {sec['duration_ms']:7}  {sec['error'] or ''}")
+            err = " ".join((sec["error"] or "").split())[:400]
+            print(f"{name:12} {sec['status']:12} {sec['duration_ms']:7}  {err}")
             if name in CORE and sec["status"] not in ("ok", "partial"):
                 failures.append(name)
         print(f"\n{len(scan['issues'])} issues:")
