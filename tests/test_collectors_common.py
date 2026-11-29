@@ -41,6 +41,7 @@ def test_throttle_heuristic():
 
 
 def test_storage_volumes(monkeypatch):
+    monkeypatch.setattr(storage, "IS_WINDOWS", False)   # POSIX mount points in this test
     P = namedtuple("P", "device mountpoint fstype opts")
     U = namedtuple("U", "total used free percent")
     monkeypatch.setattr(storage.psutil, "disk_partitions", lambda all=False: [
