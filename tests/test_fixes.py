@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import sys
 import time
 
 import pytest
@@ -70,7 +71,7 @@ class FakeSystemFix(FixAction):
 
     def apply(self, params, ctx):
         self.applied += 1
-        ctx.run(["echo", "hi"])
+        ctx.run([sys.executable, "-c", "print('hi')"])   # "echo" is not a program on Windows
         return FixResult(True, "done", ctx.dry_run, ctx.actions, undo_data={"v": 1})
 
     def undo(self, undo_data, ctx):
