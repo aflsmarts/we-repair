@@ -1,0 +1,96 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens. Components use these via Tailwind's theme (bg-surface, text-muted, ...). */
+@theme {
+  --font-sans: "Inter Variable", "Inter", "Segoe UI", system-ui, sans-serif;
+  --color-bg: var(--wr-bg);
+  --color-surface: var(--wr-surface);
+  --color-surface-2: var(--wr-surface-2);
+  --color-line: var(--wr-line);
+  --color-ink: var(--wr-ink);
+  --color-muted: var(--wr-muted);
+  --color-accent: var(--wr-accent);
+  --color-accent-soft: var(--wr-accent-soft);
+  --color-good: var(--wr-good);
+  --color-good-soft: var(--wr-good-soft);
+  --color-warn: var(--wr-warn);
+  --color-warn-soft: var(--wr-warn-soft);
+  --color-crit: var(--wr-crit);
+  --color-crit-soft: var(--wr-crit-soft);
+  --color-info: var(--wr-info);
+  --color-info-soft: var(--wr-info-soft);
+  --text-display: 2.5rem;
+  --radius-card: 1rem;
+}
+
+:root {
+  --wr-bg: #f6f7f9;
+  --wr-surface: #ffffff;
+  --wr-surface-2: #f1f3f6;
+  --wr-line: #e4e7ec;
+  --wr-ink: #101828;
+  --wr-muted: #5d6b82;
+  --wr-accent: #2459e0;
+  --wr-accent-soft: #e8eefd;
+  --wr-good: #0f8a4a;
+  --wr-good-soft: #e3f5ea;
+  --wr-warn: #b45309;
+  --wr-warn-soft: #fdf1dd;
+  --wr-crit: #c62828;
+  --wr-crit-soft: #fde8e8;
+  --wr-info: #2459e0;
+  --wr-info-soft: #e8eefd;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --grid: #eceef2;
+  color-scheme: light;
+}
+
+.dark {
+  --wr-bg: #0c1018;
+  --wr-surface: #141a25;
+  --wr-surface-2: #1b2331;
+  --wr-line: #263042;
+  --wr-ink: #e8ecf3;
+  --wr-muted: #9aa6ba;
+  --wr-accent: #6d93ff;
+  --wr-accent-soft: #1c2848;
+  --wr-good: #3ccf7f;
+  --wr-good-soft: #11291d;
+  --wr-warn: #f2b24a;
+  --wr-warn-soft: #2d2212;
+  --wr-crit: #ff6b6b;
+  --wr-crit-soft: #321619;
+  --wr-info: #6d93ff;
+  --wr-info-soft: #1c2848;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --grid: #1f2836;
+  color-scheme: dark;
+}
+
+html, body, #root { height: 100%; }
+body {
+  @apply bg-bg text-ink font-sans antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+
+:focus-visible { outline: 2px solid var(--wr-accent); outline-offset: 2px; border-radius: 6px; }
+
+.card { @apply bg-surface border border-line rounded-[var(--radius-card)]; }
+.fade-in { animation: fadeIn 0.25s ease-out both; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.shimmer { background: linear-gradient(90deg, var(--wr-surface-2) 25%, var(--wr-line) 50%, var(--wr-surface-2) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Scrollbars that respect the theme */
+* { scrollbar-width: thin; scrollbar-color: var(--wr-line) transparent; }

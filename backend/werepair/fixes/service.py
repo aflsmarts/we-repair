@@ -60,7 +60,7 @@ class FixService:
         """Run a fix through the full pipeline and log it. Returns the result dict (with ``action_id``)."""
         fix = self.get(fix_id)
         clean = fix.validate(params)
-        if not fix.supported():
+        if not fix.supported() and not dry_run:
             return self._log(fix, clean, FixResult(False, "This fix is not available on this operating system.",
                                                    dry_run, status="unsupported"), issue_id)
         if not dry_run and not confirmed and not fix.plan(clean).harmless:

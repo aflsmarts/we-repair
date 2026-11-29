@@ -237,11 +237,9 @@ def create_app(db: Database | None = None, token: str | None = None, demo: bool 
         return db.list_scans(limit)
 
     @app.get("/api/scans/latest")
-    def latest_scan() -> dict[str, Any]:
-        scan = db.latest_scan()
-        if not scan:
-            raise HTTPException(404, "No scans yet")
-        return scan
+    def latest_scan() -> dict[str, Any] | None:
+        """The most recent scan, or null before the first scan (not an error)."""
+        return db.latest_scan()
 
     @app.get("/api/scans/{scan_id}")
     def get_scan(scan_id: int) -> dict[str, Any]:
@@ -459,6 +457,13 @@ def create_app(db: Database | None = None, token: str | None = None, demo: bool 
         html = index_file.read_text(encoding="utf-8").replace(
             "</head>", f'<script>window.__WR_TOKEN__="{token}";</script></head>', 1)
         return HTMLResponse(html, headers={"Cache-Control": "no-store"})
+
+    @app.get("/favicon.svg")
+    def favicon() -> Response:
+        f = web_dir / "favicon.svg"
+        if not f.exists():
+            raise HTTPException(404)
+        return Response(f.read_bytes(), media_type="image/svg+xml")
 
     if (web_dir / "assets").exists():
         app.mount("/assets", StaticFiles(directory=web_dir / "assets"), name="assets")
