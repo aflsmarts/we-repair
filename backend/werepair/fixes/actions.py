@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 import re
 import struct
+import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -79,8 +80,7 @@ class ClearTempFiles(FixAction):
                     for sub in ds:
                         ctx.remove_empty_dir(Path(root) / sub)
         ctx.actions.append(f"delete: {deleted} files in {', '.join(map(str, self.dirs()))}")
-        verb = "Would free" if ctx.dry_run else "Freed"
-        return FixResult(True, f"{verb} {freed / 1024**2:,.0f} MB ({deleted:,} files, {skipped:,} in use and skipped).",
+        return FixResult(True, f"{freed / 1024**2:,.0f} MB freed ({deleted:,} files deleted, {skipped:,} in use and skipped).",
                          ctx.dry_run, ctx.actions)
 
 
@@ -184,12 +184,15 @@ class FlushDns(FixAction):
     platforms = ALL
     safe_auto = True
 
+    def supported(self) -> bool:
+        return IS_WINDOWS or sys.platform == "darwin" or bool(which("resolvectl"))
+
     def _cmd(self) -> list[str]:
         if IS_WINDOWS:
             return ["ipconfig", "/flushdns"]
-        if which("resolvectl"):
-            return ["resolvectl", "flush-caches"]
-        return ["dscacheutil", "-flushcache"]
+        if sys.platform == "darwin":
+            return ["dscacheutil", "-flushcache"]
+        return ["resolvectl", "flush-caches"]
 
     def plan(self, params: dict[str, Any]) -> FixPlan:
         cmd = self._cmd()
@@ -257,7 +260,7 @@ class RunSfc(FixAction):
         proc = ctx.run(["sfc", "/scannow"], timeout=3600)
         text = (proc.stdout or "").replace("\x00", "")
         if ctx.dry_run:
-            msg = "Would run System File Checker."
+            msg = "System File Checker scans protected files and repairs damaged ones."
         elif "did not find any integrity violations" in text:
             msg = "No problems found in system files."
         elif "successfully repaired" in text:
@@ -288,7 +291,7 @@ class RunDism(FixAction):
         proc = ctx.run(["DISM", "/Online", "/Cleanup-Image", "/RestoreHealth"], timeout=5400)
         ok = proc.returncode == 0 or ctx.dry_run
         return FixResult(ok, "Windows image repaired." if ok and not ctx.dry_run else
-                         ("Would run DISM." if ctx.dry_run else "DISM reported an error; see output."),
+                         ("DISM checks and repairs the Windows image." if ctx.dry_run else "DISM reported an error; see output."),
                          ctx.dry_run, ctx.actions, output=(proc.stdout or "")[-4000:])
 
 

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 from typing import Any
 
@@ -57,7 +58,10 @@ def demo_scan_data() -> dict[str, Any]:
         return json.load(fh)
 
 
-def demo_collectors(delay: float = 0.15) -> list[Collector]:
+def demo_collectors(delay: float | None = None) -> list[Collector]:
+    """Demo collectors pause briefly so the progress bar is visible (WEREPAIR_DEMO_DELAY seconds)."""
+    if delay is None:
+        delay = float(os.environ.get("WEREPAIR_DEMO_DELAY", "0.6"))
     sections = demo_scan_data()["sections"]
     return [DemoCollector(k, v.get("label", k), v, delay) for k, v in sections.items()]
 

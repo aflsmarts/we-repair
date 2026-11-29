@@ -37,7 +37,7 @@ def test_clear_temp_dry_run_changes_nothing(tmp_path, db):
     plan = svc.preview("clear_temp_files", {})
     assert "3 temporary files" in plan["summary"] and plan["safe_auto"] is True
     r = svc.execute("clear_temp_files", {}, dry_run=True, confirmed=False)
-    assert r["ok"] and r["dry_run"] and r["message"].startswith("Would free")
+    assert r["ok"] and r["dry_run"] and r["message"].startswith("Simulation only")
     assert len(list(d.iterdir())) == 4
 
 

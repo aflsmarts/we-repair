@@ -12,6 +12,7 @@ FIXTURES = Path(__file__).parent / "fixtures"
 @pytest.fixture(autouse=True)
 def _isolated_data_dir(tmp_path, monkeypatch):
     monkeypatch.setenv("WEREPAIR_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("WEREPAIR_DEMO_DELAY", "0.02")
     from werepair.core import platform
     platform.data_dir.cache_clear()
     yield

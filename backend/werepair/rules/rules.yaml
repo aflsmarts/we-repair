@@ -72,7 +72,7 @@ rules:
   as: proc
   key: "{proc.name}"
   title: "{proc.name} is using {proc.cpu_percent}% of the CPU"
-  when: {all: [{fact: proc.cpu_percent, op: ge, value: 40}, {fact: proc.name, op: not_in, value: ["python.exe", "python3", "WeRepair.exe"]}]}
+  when: {fact: proc.cpu_percent, op: ge, value: 40}
   explanation: "The process {proc.name} (PID {proc.pid}) used a large share of the processor during the scan."
   causes: ["The program is doing heavy work", "The program is stuck in a loop", "A browser tab or extension misbehaving"]
   steps: ["If you are not using {proc.name}, close it.", "If it keeps happening, update or reinstall the program."]

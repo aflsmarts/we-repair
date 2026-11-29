@@ -98,6 +98,8 @@ class FixService:
             log.exception("Fix %s failed", fix_id)
             result = FixResult(False, f"The fix failed: {exc}", dry_run, ctx.actions, output="\n".join(ctx.output),
                                status="error")
+        if dry_run and result.ok:
+            result.message = f"Simulation only, nothing was changed. Expected result: {result.message}"
         if notes:
             result.message = f"{result.message} ({' '.join(notes)})"
         result.reboot_required = result.reboot_required or plan.reboot_required and result.ok and not dry_run

@@ -37,7 +37,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return p.parse_args(argv)
 
 
+def _ensure_std_streams() -> None:
+    """A windowed PyInstaller build has no console: sys.stdout/stderr are None, which breaks
+    libraries that write to them. Point them at os.devnull (real logs go to the log file)."""
+    for name in ("stdout", "stderr"):
+        if getattr(sys, name) is None:
+            setattr(sys, name, open(os.devnull, "w", encoding="utf-8"))  # noqa: SIM115
+
+
 def main(argv: list[str] | None = None) -> int:
+    _ensure_std_streams()
     args = parse_args(argv)
     from werepair.core.logging_setup import setup_logging
     setup_logging(logging.DEBUG if args.debug else logging.INFO)
@@ -51,7 +60,7 @@ def main(argv: list[str] | None = None) -> int:
     from werepair.api.app import create_app
     port = args.port or free_port()
     app = create_app(token=args.token, demo=args.demo)
-    config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning", ws="websockets")
+    config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning", ws="websockets", log_config=None)
     server = uvicorn.Server(config)
     url = f"http://127.0.0.1:{port}/"
     log.info("%s %s listening on %s%s", APP_NAME, __version__, url, " (demo data)" if args.demo else "")

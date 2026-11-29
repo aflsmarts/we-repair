@@ -1,6 +1,7 @@
 """Running processes: top CPU and memory consumers."""
 from __future__ import annotations
 
+import os
 import time
 from typing import Any
 
@@ -15,7 +16,10 @@ _IGNORE = {"system idle process", "idle", "system", "registry", "memory compress
 def top_processes(sample_seconds: float = 1.0, limit: int = 8) -> dict[str, Any]:
     """Sample per-process CPU over *sample_seconds* and return the top consumers."""
     procs = []
+    own = os.getpid()  # never report We Repair itself (its benchmarks run in this process)
     for p in psutil.process_iter(["pid", "name"]):
+        if p.pid == own:
+            continue
         try:
             p.cpu_percent(None)
             procs.append(p)

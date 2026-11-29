@@ -32,7 +32,7 @@ def main() -> None:
         for scheme in ("light", "dark"):
             page = browser.new_page(viewport={"width": args.width, "height": args.height}, color_scheme=scheme)
             errors: list[str] = []
-            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on("pageerror", lambda e, errs=errors: errs.append(str(e)))
             for name, frag in PAGES if scheme == "light" else PAGES[:3]:
                 page.goto(f"{args.url}/{frag}")
                 page.wait_for_load_state("networkidle")

@@ -96,7 +96,7 @@ def test_safe_batch(client):
     assert r.status_code == 200, r.text
     prev = r.json()
     ids = {i["fix_id"] for i in prev["items"]}
-    assert "clear_temp_files" in ids and "flush_dns" in ids
+    assert "clear_temp_files" in ids
     assert "enable_firewall" not in ids and "restart_service" not in ids     # need admin -> never batched
     assert client.post("/api/safe-fixes/run", json={"items": prev["items"]}).status_code == 428
     res = client.post("/api/safe-fixes/run", json={"items": prev["items"], "dry_run": True}).json()

@@ -10,6 +10,7 @@ import { useApp } from "../lib/store";
 import type { ScanSummary, TrendPoint } from "../lib/types";
 
 const fmtDay = (ts: number) => new Date(ts * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+const fmtTime = (ts: number) => new Date(ts * 1000).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
 
 export function ReportsPage() {
   const { latest, toast } = useApp();
@@ -38,6 +39,8 @@ export function ReportsPage() {
   const tempSeries = [{ key: "cpu_temp", label: "CPU", color: SERIES[0] }, { key: "gpu_temp", label: "GPU", color: SERIES[1] }, { key: "disk_temp", label: "Disk", color: SERIES[2] }]
     .filter((s) => trends.some((t) => (t as any)[s.key] != null));
   const enough = trends.length >= 2;
+  // Scans spread over less than two days are labelled by time, otherwise by date.
+  const fmtX = trends.length && trends[trends.length - 1].ts - trends[0].ts < 2 * 86400 ? fmtTime : fmtDay;
 
   return (
     <>
@@ -51,18 +54,18 @@ export function ReportsPage() {
       <div className="grid gap-4 lg:grid-cols-2 mb-6">
         <Card className="p-5">
           <h3 className="font-medium text-sm mb-3">Health score over time</h3>
-          {enough ? <TimeChart data={trends} xKey="ts" series={[{ key: "health", label: "Health", color: SERIES[0] }]} unit="" yDomain={[0, 100]} fmtX={fmtDay} />
+          {enough ? <TimeChart data={trends} xKey="ts" series={[{ key: "health", label: "Health", color: SERIES[0] }]} unit="" yDomain={[0, 100]} fmtX={fmtX} />
             : <p className="text-sm text-muted py-12 text-center">Trends appear after your second scan.</p>}
         </Card>
         <Card className="p-5">
           <div className="flex items-center justify-between mb-3"><h3 className="font-medium text-sm">Free disk space (%)</h3><Legend series={drives.map((d, i) => ({ key: d, label: d, color: SERIES[i] }))} /></div>
-          {enough && drives.length ? <TimeChart data={diskData} series={drives.map((d, i) => ({ key: d, label: d, color: SERIES[i] }))} unit="%" yDomain={[0, 100]} fmtX={fmtDay} />
+          {enough && drives.length ? <TimeChart data={diskData} series={drives.map((d, i) => ({ key: d, label: d, color: SERIES[i] }))} unit="%" yDomain={[0, 100]} fmtX={fmtX} />
             : <p className="text-sm text-muted py-12 text-center">Trends appear after your second scan.</p>}
         </Card>
         {tempSeries.length > 0 && (
           <Card className="p-5 lg:col-span-2">
             <div className="flex items-center justify-between mb-3"><h3 className="font-medium text-sm">Temperatures at scan time (°C)</h3><Legend series={tempSeries} /></div>
-            {enough ? <TimeChart data={trends} series={tempSeries} unit=" °C" fmtX={fmtDay} /> : <p className="text-sm text-muted py-12 text-center">Trends appear after your second scan.</p>}
+            {enough ? <TimeChart data={trends} series={tempSeries} unit=" °C" fmtX={fmtX} /> : <p className="text-sm text-muted py-12 text-center">Trends appear after your second scan.</p>}
           </Card>
         )}
       </div>
